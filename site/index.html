@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Human Factors in AI-Assisted Formal Methods — Interactive Literature Map</title>
+  <script src="https://cdn.jsdelivr.net/npm/cytoscape@3.30.2/dist/cytoscape.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/markmap-lib@0.17.2/dist/browser/index.iife.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/markmap-view@0.17.2/dist/browser/index.js"></script>
+  <style>
+    :root {
+      --bg: #fafaf9;
+      --surface: #ffffff;
+      --border: #e7e5e4;
+      --text: #1c1917;
+      --muted: #57534e;
+      --accent: #2563eb;
+      --radius: 10px;
+      --shadow: 0 4px 20px rgba(28, 25, 23, 0.08);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+    }
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      z-index: 10;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .tabs {
+      display: inline-flex;
+      background: #f5f5f4;
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .repo-link {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      text-decoration: none;
+      padding: 6px 12px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--surface);
+    }
+    .repo-link:hover { background: #f5f5f4; }
+
+    .toolbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 13px;
+    }
+    .toolbar input[type="search"],
+    .toolbar select {
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 13px;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .toolbar input[type="search"] { width: 220px; }
+    .toolbar button {
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .toolbar button:hover { background: #f5f5f4; }
+    .legend {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    main {
+      flex: 1;
+      position: relative;
+      display: flex;
+      overflow: hidden;
+    }
+    .view-pane {
+      flex: 1;
+      height: 100%;
+      position: relative;
+    }
+    .hidden { display: none !important; }
+    #cy { width: 100%; height: 100%; }
+    #mindmap-svg { width: 100%; height: 100%; display: block; }
+
+    .drawer {
+      width: 380px;
+      max-width: 92vw;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: 18px 20px;
+      overflow-y: auto;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .drawer h2 {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.35;
+    }
+    .close-btn {
+      border: none;
+      background: transparent;
+      font-size: 20px;
+      line-height: 1;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+    .meta-row {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+    .badge-status { background: #f5f5f4; color: #44403c; border-color: var(--border); }
+    .badge-star { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin: 0 0 6px;
+    }
+    .drawer p, .drawer li {
+      font-size: 13px;
+      line-height: 1.5;
+      margin: 0 0 6px;
+    }
+    .drawer ul, .drawer ol {
+      margin: 0;
+      padding-left: 18px;
+    }
+    .concepts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .concept-chip {
+      font-size: 11px;
+      background: #f5f5f4;
+      color: #44403c;
+      padding: 2px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+    .links-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .btn-link {
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      padding: 6px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      color: var(--text);
+      background: var(--bg);
+    }
+    .btn-link.primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .btn-link:hover { opacity: 0.9; }
+    .rel-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .rel-item {
+      font-size: 12px;
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--bg);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .rel-item:hover { background: #f5f5f4; }
+    .rel-type {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+    .hint-pill {
+      position: absolute;
+      bottom: 14px;
+      left: 16px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      color: var(--muted);
+      pointer-events: none;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <h1>Human Factors in AI-Assisted Formal Methods</h1>
+        <p id="stats-subtitle">Loading literature map…</p>
+      </div>
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" data-view="graph" role="tab">Knowledge Graph</button>
+        <button class="tab-btn" data-view="mindmap" role="tab">Interactive Mindmap</button>
+      </div>
+      <div class="header-actions">
+        <a class="repo-link" href="https://github.com/InMatrix/human-factors-ai-formal-methods" target="_blank" rel="noopener">
+          GitHub Repo ↗
+        </a>
+      </div>
+    </header>
+
+    <div class="toolbar" id="graph-toolbar">
+      <input type="search" id="search-input" placeholder="Search title, author, concept…" />
+      <select id="theme-filter">
+        <option value="all">All Subtopics</option>
+      </select>
+      <select id="status-filter">
+        <option value="all">All Statuses</option>
+        <option value="read">Read</option>
+        <option value="reading">Reading</option>
+        <option value="to-read">To Read</option>
+      </select>
+      <button id="btn-fit-graph">Fit View</button>
+      <button id="btn-relayout">Re-layout</button>
+      <div class="legend" id="theme-legend"></div>
+    </div>
+
+    <div class="toolbar hidden" id="mindmap-toolbar">
+      <button id="btn-mm-fit">Fit Mindmap</button>
+      <button id="btn-mm-expand">Expand All</button>
+      <button id="btn-mm-collapse">Collapse to Subtopics</button>
+      <span style="color: var(--muted); font-size: 12px; margin-left: 6px;">
+        Click any node circle to expand/collapse · Scroll to zoom · Drag to pan
+      </span>
+    </div>
+
+    <main>
+      <div id="graph-pane" class="view-pane">
+        <div id="cy"></div>
+        <div class="hint-pill">Click any paper node to inspect its reading guide, talk link &amp; connections</div>
+      </div>
+
+      <div id="mindmap-pane" class="view-pane hidden">
+        <svg id="mindmap-svg"></svg>
+      </div>
+
+      <aside id="detail-drawer" class="drawer hidden">
+        <div class="drawer-header">
+          <h2 id="d-title"></h2>
+          <button class="close-btn" id="btn-close-drawer" aria-label="Close">&times;</button>
+        </div>
+        <div class="badges" id="d-badges"></div>
+        <div class="meta-row" id="d-meta"></div>
+        <div class="links-row" id="d-links"></div>
+        <div id="d-guide-why-wrap">
+          <div class="section-label">Why It's in the Core List</div>
+          <p id="d-guide-why"></p>
+        </div>
+        <div id="d-guide-qs-wrap">
+          <div class="section-label">Reading Questions</div>
+          <ol id="d-guide-qs"></ol>
+        </div>
+        <div id="d-guide-focus-wrap">
+          <div class="section-label">What to Skim vs. Read Closely</div>
+          <p id="d-guide-focus"></p>
+        </div>
+        <div>
+          <div class="section-label">Concepts</div>
+          <div class="concepts" id="d-concepts"></div>
+        </div>
+        <div id="d-rels-wrap">
+          <div class="section-label">Connections</div>
+          <div class="rel-list" id="d-rels"></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    let DATA = null;
+    let cy = null;
+    let mm = null;
+    let mmRoot = null;
+    let themeMap = {};
+    let nodeMap = {};
+
+    async function init() {
+      const res = await fetch("./graph-data.json");
+      DATA = await res.json();
+      DATA.themes.forEach(t => { themeMap[t.id] = t; });
+      DATA.nodes.forEach(n => { nodeMap[n.id] = n; });
+
+      const readCount = DATA.nodes.filter(n => n.status === "read").length;
+      const readingCount = DATA.nodes.filter(n => n.status === "reading").length;
+      document.getElementById("stats-subtitle").textContent =
+        `${DATA.nodes.length} core works · ${DATA.themes.length} subtopics · ${DATA.edges.length} connections · ${readCount} read, ${readingCount} in progress`;
+
+      populateThemeControls();
+      initGraph();
+      bindUI();
+    }
+
+    function populateThemeControls() {
+      const select = document.getElementById("theme-filter");
+      const legend = document.getElementById("theme-legend");
+      DATA.themes.forEach(t => {
+        const opt = document.createElement("option");
+        opt.value = t.id;
+        opt.textContent = t.label;
+        select.appendChild(opt);
+
+        const item = document.createElement("span");
+        item.className = "legend-item";
+        item.innerHTML = `<span class="dot" style="background:${t.color}"></span>${t.short}`;
+        item.title = `Filter by ${t.label}`;
+        item.addEventListener("click", () => {
+          select.value = select.value === t.id ? "all" : t.id;
+          applyFilters();
+        });
+        legend.appendChild(item);
+      });
+    }
+
+    function initGraph() {
+      const elements = [];
+      DATA.nodes.forEach(n => {
+        const t = themeMap[n.primary_theme] || { color: "#475569" };
+        elements.push({
+          data: {
+            id: n.id,
+            label: (n.starting_point ? "⭐ " : "") + n.short_title,
+            color: t.color,
+            status: n.status,
+            starting_point: n.starting_point ? "yes" : "no",
+            primary_theme: n.primary_theme
+          }
+        });
+      });
+
+      DATA.edges.forEach((e, idx) => {
+        elements.push({
+          data: {
+            id: `e${idx}`,
+            source: e.source,
+            target: e.target,
+            label: e.type
+          }
+        });
+      });
+
+      cy = cytoscape({
+        container: document.getElementById("cy"),
+        elements,
+        style: [
+          {
+            selector: "node",
+            style: {
+              "label": "data(label)",
+              "background-color": "data(color)",
+              "color": "#1c1917",
+              "font-size": "11px",
+              "font-weight": 600,
+              "text-wrap": "wrap",
+              "text-max-width": "130px",
+              "text-valign": "bottom",
+              "text-margin-y": 6,
+              "width": 26,
+              "height": 26,
+              "border-width": 2,
+              "border-color": "#ffffff",
+              "text-background-color": "#fafaf9",
+              "text-background-opacity": 0.85,
+              "text-background-padding": "2px"
+            }
+          },
+          {
+            selector: 'node[starting_point = "yes"]',
+            style: {
+              "width": 36,
+              "height": 36,
+              "border-width": 3,
+              "border-color": "#f59e0b",
+              "font-weight": 700
+            }
+          },
+          {
+            selector: 'node[status = "to-read"]',
+            style: {
+              "background-opacity": 0.78
+            }
+          },
+          {
+            selector: "edge",
+            style: {
+              "width": 1.6,
+              "line-color": "#cbd5e1",
+              "target-arrow-color": "#94a3b8",
+              "target-arrow-shape": "triangle",
+              "curve-style": "bezier",
+              "label": "data(label)",
+              "font-size": "9px",
+              "color": "#64748b",
+              "text-rotation": "autorotate",
+              "text-background-color": "#fafaf9",
+              "text-background-opacity": 0.85,
+              "text-background-padding": "2px"
+            }
+          },
+          {
+            selector: ".dimmed",
+            style: { "opacity": 0.14 }
+          },
+          {
+            selector: ".highlighted",
+            style: {
+              "opacity": 1,
+              "line-color": "#334155",
+              "target-arrow-color": "#334155",
+              "width": 2.4
+            }
+          },
+          {
+            selector: "node:selected",
+            style: {
+              "border-width": 4,
+              "border-color": "#1c1917"
+            }
+          }
+        ],
+        layout: getLayoutOptions()
+      });
+
+      cy.on("tap", "node", evt => {
+        const id = evt.target.id();
+        highlightNeighborhood(evt.target);
+        openDrawer(id);
+      });
+
+      cy.on("tap", evt => {
+        if (evt.target === cy) {
+          cy.elements().removeClass("dimmed highlighted");
+          closeDrawer();
+        }
+      });
+    }
+
+    function getLayoutOptions() {
+      return {
+        name: "cose",
+        animate: true,
+        animationDuration: 450,
+        padding: 40,
+        nodeRepulsion: () => 12000,
+        idealEdgeLength: () => 135,
+        gravity: 0.35
+      };
+    }
+
+    function highlightNeighborhood(node) {
+      cy.elements().removeClass("dimmed highlighted");
+      const hood = node.closedNeighborhood();
+      cy.elements().not(hood).addClass("dimmed");
+      hood.addClass("highlighted");
+    }
+
+    function applyFilters() {
+      const q = document.getElementById("search-input").value.trim().toLowerCase();
+      const theme = document.getElementById("theme-filter").value;
+      const status = document.getElementById("status-filter").value;
+
+      cy.elements().removeClass("dimmed highlighted");
+      const matchingIds = new Set();
+
+      DATA.nodes.forEach(n => {
+        const themeMatch = theme === "all" || n.themes.includes(theme);
+        const statusMatch = status === "all" || n.status === status;
+        const hay = [n.title, n.short_title, ...(n.authors || []), ...(n.concepts || []), n.venue]
+          .join(" ").toLowerCase();
+        const searchMatch = !q || hay.includes(q);
+        if (themeMatch && statusMatch && searchMatch) {
+          matchingIds.add(n.id);
+        }
+      });
+
+      cy.nodes().forEach(el => {
+        if (!matchingIds.has(el.id())) el.addClass("dimmed");
+      });
+      cy.edges().forEach(el => {
+        if (!matchingIds.has(el.source().id()) || !matchingIds.has(el.target().id())) {
+          el.addClass("dimmed");
+        }
+      });
+    }
+
+    function openDrawer(id) {
+      const n = nodeMap[id];
+      if (!n) return;
+      const t = themeMap[n.primary_theme] || { label: n.primary_theme, color: "#475569", bg: "#f5f5f4" };
+
+      document.getElementById("d-title").textContent = n.title;
+      const badges = document.getElementById("d-badges");
+      badges.innerHTML = "";
+      if (n.starting_point) {
+        badges.innerHTML += `<span class="badge badge-star">⭐ Starting Point</span>`;
+      }
+      badges.innerHTML += `<span class="badge" style="background:${t.bg};color:${t.color};border-color:${t.color}33">${t.short}</span>`;
+      badges.innerHTML += `<span class="badge badge-status">${n.status}</span>`;
+
+      document.getElementById("d-meta").textContent =
+        `${(n.authors || []).join(", ")} · ${n.venue || n.year} (${n.type || "Paper"})`;
+
+      const links = document.getElementById("d-links");
+      links.innerHTML = "";
+      if (n.paper_url) {
+        links.innerHTML += `<a class="btn-link primary" href="${n.paper_url}" target="_blank" rel="noopener">Read Paper ↗</a>`;
+      }
+      if (n.blog_url) {
+        links.innerHTML += `<a class="btn-link" href="${n.blog_url}" target="_blank" rel="noopener">Blog Post ↗</a>`;
+      }
+      if (n.talk_url) {
+        links.innerHTML += `<a class="btn-link" href="${n.talk_url}" target="_blank" rel="noopener">🎥 Talk / Media ↗</a>`;
+      }
+      links.innerHTML += `<a class="btn-link" href="${n.note_github_url}" target="_blank" rel="noopener">Open Note on GitHub ↗</a>`;
+
+      const why = n.reading_guide?.why || "";
+      document.getElementById("d-guide-why").textContent = why;
+      document.getElementById("d-guide-why-wrap").classList.toggle("hidden", !why);
+
+      const qs = n.reading_guide?.questions || [];
+      const qsEl = document.getElementById("d-guide-qs");
+      qsEl.innerHTML = "";
+      qs.forEach(q => {
+        const li = document.createElement("li");
+        li.textContent = q.replace(/\[([^\]]+)\]\([^\)]+\)/g, "$1");
+        qsEl.appendChild(li);
+      });
+      document.getElementById("d-guide-qs-wrap").classList.toggle("hidden", qs.length === 0);
+
+      const focus = n.reading_guide?.focus || "";
+      document.getElementById("d-guide-focus").textContent = focus;
+      document.getElementById("d-guide-focus-wrap").classList.toggle("hidden", !focus);
+
+      const conceptsEl = document.getElementById("d-concepts");
+      conceptsEl.innerHTML = "";
+      (n.concepts || []).forEach(c => {
+        const chip = document.createElement("span");
+        chip.className = "concept-chip";
+        chip.textContent = c;
+        conceptsEl.appendChild(chip);
+      });
+
+      const relsEl = document.getElementById("d-rels");
+      relsEl.innerHTML = "";
+      const connected = DATA.edges.filter(e => e.source === id || e.target === id);
+      connected.forEach(e => {
+        const isOut = e.source === id;
+        const otherId = isOut ? e.target : e.source;
+        const other = nodeMap[otherId];
+        if (!other) return;
+        const div = document.createElement("div");
+        div.className = "rel-item";
+        div.innerHTML = `<span class="rel-type">${isOut ? "→ " + e.type : "← " + e.type}</span><span>${other.short_title}</span>`;
+        div.addEventListener("click", () => {
+          const targetNode = cy.getElementById(otherId);
+          cy.nodes().unselect();
+          targetNode.select();
+          highlightNeighborhood(targetNode);
+          openDrawer(otherId);
+        });
+        relsEl.appendChild(div);
+      });
+      document.getElementById("d-rels-wrap").classList.toggle("hidden", connected.length === 0);
+
+      document.getElementById("detail-drawer").classList.remove("hidden");
+    }
+
+    function closeDrawer() {
+      document.getElementById("detail-drawer").classList.add("hidden");
+    }
+
+    function initMindmap() {
+      if (mm) {
+        mm.fit();
+        return;
+      }
+      const { Transformer } = window.markmap;
+      const { Markmap } = window.markmap;
+      const transformer = new Transformer();
+      const { root } = transformer.transform(DATA.mindmap_md);
+      mmRoot = root;
+      const svgEl = document.getElementById("mindmap-svg");
+      mm = Markmap.create(svgEl, {
+        duration: 300,
+        maxWidth: 340,
+        initialExpandLevel: 3,
+        colorFreezeLevel: 2
+      }, root);
+      setTimeout(() => mm.fit(), 100);
+    }
+
+    function setExpandLevel(node, level, current = 0) {
+      node.payload = node.payload || {};
+      node.payload.fold = current >= level ? 1 : 0;
+      if (node.children) {
+        node.children.forEach(ch => setExpandLevel(ch, level, current + 1));
+      }
+    }
+
+    function bindUI() {
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          const view = btn.dataset.view;
+          const isGraph = view === "graph";
+          document.getElementById("graph-pane").classList.toggle("hidden", !isGraph);
+          document.getElementById("graph-toolbar").classList.toggle("hidden", !isGraph);
+          document.getElementById("mindmap-pane").classList.toggle("hidden", isGraph);
+          document.getElementById("mindmap-toolbar").classList.toggle("hidden", isGraph);
+          if (!isGraph) {
+            closeDrawer();
+            initMindmap();
+          } else if (cy) {
+            cy.resize();
+          }
+        });
+      });
+
+      document.getElementById("search-input").addEventListener("input", applyFilters);
+      document.getElementById("theme-filter").addEventListener("change", applyFilters);
+      document.getElementById("status-filter").addEventListener("change", applyFilters);
+      document.getElementById("btn-fit-graph").addEventListener("click", () => cy && cy.fit(40));
+      document.getElementById("btn-relayout").addEventListener("click", () => cy && cy.layout(getLayoutOptions()).run());
+      document.getElementById("btn-close-drawer").addEventListener("click", () => {
+        closeDrawer();
+        if (cy) cy.elements().removeClass("dimmed highlighted");
+      });
+
+      document.getElementById("btn-mm-fit").addEventListener("click", () => mm && mm.fit());
+      document.getElementById("btn-mm-expand").addEventListener("click", () => {
+        if (!mm || !mmRoot) return;
+        setExpandLevel(mmRoot, 99);
+        mm.setData(mmRoot);
+        mm.fit();
+      });
+      document.getElementById("btn-mm-collapse").addEventListener("click", () => {
+        if (!mm || !mmRoot) return;
+        setExpandLevel(mmRoot, 2);
+        mm.setData(mmRoot);
+        mm.fit();
+      });
+    }
+
+    init();
+  </script>
+</body>
+</html>
