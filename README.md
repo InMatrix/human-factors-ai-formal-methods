@@ -19,7 +19,7 @@ Two starting-point works anchor this review:
 
 ## Literature Map (Auto-Generated Overview)
 
-> For filtering by subtopic/status, clickable reading guides, and an expandable Markmap mindmap, open the **[interactive site](https://inmatrix.github.io/human-factors-ai-formal-methods/)**.
+> This static map shows only directed links (influences / explains / challenges). For the timeline × subtopic graph with filtering, "complements" links, clickable reading guides, and an expandable Markmap mindmap, open the **[interactive site](https://inmatrix.github.io/human-factors-ai-formal-methods/)**.
 
 <!-- MAP_START -->
 ```mermaid
@@ -49,53 +49,21 @@ flowchart LR
     sadowski_2018["Sadowski et al. (2018) — Google Static Analysis"]
     newcombe_2015["Newcombe et al. (2015) — AWS TLA+"]
   end
-  bucinca_2021 -->|"explains"| kaufman_2026
-  bucinca_2021 -->|"complements"| prasad_2026
-  dyer_2022 -->|"builds-on"| krishnamurthi_2019
-  dyer_2022 -->|"motivates"| prasad_2026
-  dyer_2022 -->|"complements"| kaufman_2026
-  endres_2024 -->|"stress-tested-by"| kaufman_2026
-  endres_2024 -->|"motivates"| lahiri_2026
-  fakhoury_2024 -->|"complements"| prasad_2026
-  fakhoury_2024 -->|"motivates"| lahiri_2026
-  fakhoury_2024 -->|"complements"| kasibatla_2026
-  garavel_2020 -->|"complements"| krishnamurthi_2019
-  garavel_2020 -->|"complements"| newcombe_2015
-  garavel_2020 -->|"complements"| sadowski_2018
-  garavel_2020 -->|"motivates"| shi_2025
-  greenman_2023 -->|"builds-on"| krishnamurthi_2019
-  greenman_2023 -->|"motivates"| prasad_2026
-  greenman_2023 -->|"complements"| kaufman_2026
-  kasibatla_2026 -->|"complements"| prasad_2026
-  kasibatla_2026 -->|"complements"| fakhoury_2024
-  kasibatla_2026 -->|"complements"| shi_2025
-  kaufman_2026 -->|"stress-tests"| endres_2024
-  kaufman_2026 -->|"explained-by"| bucinca_2021
-  kaufman_2026 -->|"motivates"| prasad_2026
-  kleppmann_2025 -->|"contrasts-with"| prasad_2026
-  kleppmann_2025 -->|"stress-tested-by"| kaufman_2026
-  kleppmann_2025 -->|"complements"| shi_2025
-  krishnamurthi_2019 -->|"motivates"| greenman_2023
-  krishnamurthi_2019 -->|"motivates"| dyer_2022
-  krishnamurthi_2019 -->|"motivates"| prasad_2026
-  krishnamurthi_2019 -->|"complements"| garavel_2020
-  lahiri_2026 -->|"builds-on"| endres_2024
-  lahiri_2026 -->|"builds-on"| fakhoury_2024
-  lahiri_2026 -->|"motivated-by"| kaufman_2026
-  lahiri_2026 -->|"complements"| kleppmann_2025
-  newcombe_2015 -->|"complements"| sadowski_2018
-  newcombe_2015 -->|"complements"| garavel_2020
-  newcombe_2015 -->|"complements"| kleppmann_2025
-  prasad_2026 -->|"builds-on"| dyer_2022
-  prasad_2026 -->|"builds-on"| greenman_2023
-  prasad_2026 -->|"complements"| fakhoury_2024
-  prasad_2026 -->|"complements"| kasibatla_2026
-  sadowski_2018 -->|"complements"| newcombe_2015
-  sadowski_2018 -->|"complements"| garavel_2020
-  sadowski_2018 -->|"complements"| kaufman_2026
-  shi_2025 -->|"nuances"| kleppmann_2025
-  shi_2025 -->|"complements"| kasibatla_2026
-  shi_2025 -->|"builds-on"| garavel_2020
+  bucinca_2021 ==>|"explains"| kaufman_2026
+  dyer_2022 -->|"influences"| prasad_2026
+  endres_2024 -->|"influences"| lahiri_2026
+  fakhoury_2024 -->|"influences"| lahiri_2026
+  garavel_2020 -->|"influences"| shi_2025
+  greenman_2023 -->|"influences"| prasad_2026
+  kaufman_2026 -.->|"challenges"| endres_2024
+  kaufman_2026 -.->|"challenges"| kleppmann_2025
+  kaufman_2026 -->|"influences"| lahiri_2026
+  kaufman_2026 -->|"influences"| prasad_2026
+  kleppmann_2025 -.-|"contrasts with"| prasad_2026
+  krishnamurthi_2019 -->|"influences"| dyer_2022
+  krishnamurthi_2019 -->|"influences"| greenman_2023
+  krishnamurthi_2019 -->|"influences"| prasad_2026
+  shi_2025 -.->|"challenges"| kleppmann_2025
 ```
 <!-- MAP_END -->
 

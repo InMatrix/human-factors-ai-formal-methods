@@ -191,8 +191,131 @@ def build_mindmap_markdown(nodes: list[dict[str, Any]]) -> str:
     return "\n".join(lines).strip() + "\n"
 
 
+# ---------------------------------------------------------------------------
+# Relation consolidation
+#
+# Notes declare relations from their own point of view, so the same link is
+# often written twice (A "builds-on" B in A's note, B "motivates" A in B's
+# note) or with inverse verbs ("stress-tests" / "stress-tested-by"). Rendering
+# every declaration produced ~47 overlapping edges for 15 papers. We collapse
+# them into ONE canonical edge per paper pair, grouped into a small set of
+# categories, while keeping every original declaration for the detail panel.
+# ---------------------------------------------------------------------------
+
+# relation type -> (category, forward?)  forward=True means source -> target
+# already reads in the canonical direction; False means it must be flipped.
+# None means the relation is symmetric (undirected).
+RELATION_CANON: dict[str, tuple[str, bool | None]] = {
+    "motivates": ("influences", True),
+    "builds-on": ("influences", False),
+    "motivated-by": ("influences", False),
+    "extends": ("influences", False),
+    "inspired-by": ("influences", False),
+    "explains": ("explains", True),
+    "explained-by": ("explains", False),
+    "stress-tests": ("challenges", True),
+    "stress-tested-by": ("challenges", False),
+    "nuances": ("challenges", True),
+    "critiques": ("challenges", True),
+    "contrasts-with": ("challenges", None),
+    "complements": ("complements", None),
+    "relates-to": ("complements", None),
+}
+
+# Higher number wins when a pair carries several categories.
+CATEGORY_PRIORITY = {"challenges": 4, "explains": 3, "influences": 2, "complements": 1}
+
+EDGE_CATEGORIES = [
+    {
+        "id": "influences",
+        "label": "Influences",
+        "description": "Earlier work motivates / is built on by later work (builds-on, motivates)",
+        "directed": True,
+    },
+    {
+        "id": "explains",
+        "label": "Explains",
+        "description": "Theory that explains another paper's findings",
+        "directed": True,
+    },
+    {
+        "id": "challenges",
+        "label": "Challenges",
+        "description": "Stress-tests, nuances, or contrasts with another paper's claims",
+        "directed": True,
+    },
+    {
+        "id": "complements",
+        "label": "Complements",
+        "description": "Related work on a similar question (undirected)",
+        "directed": False,
+    },
+]
+
+
+def _orient(decl: dict[str, Any], nodes_by_id: dict[str, dict[str, Any]]) -> tuple[str, str, bool]:
+    """Return (source, target, directed) for one declaration in canonical form."""
+    a, b = decl["source"], decl["target"]
+    _, forward = RELATION_CANON.get(decl["type"], ("complements", None))
+    if forward is None:
+        # Undirected: orient older -> newer only for stable rendering order.
+        ya, yb = nodes_by_id[a]["year"], nodes_by_id[b]["year"]
+        src, tgt = (a, b) if (ya, a) <= (yb, b) else (b, a)
+        return src, tgt, False
+    return (a, b, True) if forward else (b, a, True)
+
+
+def consolidate_edges(
+    raw_edges: list[dict[str, Any]], nodes_by_id: dict[str, dict[str, Any]]
+) -> list[dict[str, Any]]:
+    """Merge duplicate / inverse relation declarations into one edge per pair.
+
+    Each edge gets a ``directed`` flag. Symmetric relations (e.g.
+    ``contrasts-with``) stay undirected so the site never implies that one
+    paper acts on the other unless a note actually declares a direction.
+    """
+    pairs: dict[tuple[str, str], dict[str, Any]] = {}
+
+    for e in raw_edges:
+        a, b = e["source"], e["target"]
+        if a == b or a not in nodes_by_id or b not in nodes_by_id:
+            continue
+        category, _ = RELATION_CANON.get(e["type"], ("complements", None))
+        key = tuple(sorted((a, b)))
+        decl = {"source": a, "target": b, "type": e["type"]}
+        cur = pairs.setdefault(key, {"category": category, "relations": []})
+        if decl not in cur["relations"]:
+            cur["relations"].append(decl)
+        if CATEGORY_PRIORITY[category] > CATEGORY_PRIORITY[cur["category"]]:
+            cur["category"] = category
+
+    edges: list[dict[str, Any]] = []
+    for e in pairs.values():
+        same_cat = [
+            r for r in e["relations"]
+            if RELATION_CANON.get(r["type"], ("complements",))[0] == e["category"]
+        ]
+        # Prefer a directed declaration in the winning category, if any.
+        oriented = [(r, *_orient(r, nodes_by_id)) for r in same_cat]
+        best, src, tgt, directed = next(
+            (o for o in oriented if o[3]), oriented[0]
+        )
+        e.update(source=src, target=tgt, directed=directed, type=best["type"])
+        edges.append(e)
+
+    edges.sort(key=lambda x: (x["source"], x["target"]))
+    return [
+        {k: e[k] for k in ("source", "target", "category", "type", "directed", "relations")}
+        for e in edges
+    ]
+
+
 def build_mermaid_fallback(nodes: list[dict[str, Any]], edges: list[dict[str, Any]]) -> str:
-    """Build a static Mermaid flowchart for GitHub README rendering."""
+    """Build a static Mermaid flowchart for GitHub README rendering.
+
+    Only directed relations (influences / explains / challenges) are drawn to
+    keep the static map readable; "complements" links live on the interactive site.
+    """
     lines = ["```mermaid", "flowchart LR"]
     for theme in THEMES:
         tid = theme["id"].replace("-", "_")
@@ -205,10 +328,18 @@ def build_mermaid_fallback(nodes: list[dict[str, Any]], edges: list[dict[str, An
             lines.append(f'    {nid}["{label}"]')
         lines.append("  end")
 
+    arrows = {"influences": "-->", "explains": "==>", "challenges": "-.->"}
+    undirected = {"influences": "---", "explains": "===", "challenges": "-.-"}
     for e in edges:
+        if e["category"] not in arrows:
+            continue
         src = e["source"].replace("-", "_")
         tgt = e["target"].replace("-", "_")
-        lines.append(f'  {src} -->|"{e["type"]}"| {tgt}')
+        if e.get("directed", True):
+            lines.append(f'  {src} {arrows[e["category"]]}|"{e["category"]}"| {tgt}')
+        else:
+            label = e["type"].replace("-", " ")
+            lines.append(f'  {src} {undirected[e["category"]]}|"{label}"| {tgt}')
 
     lines.append("```")
     return "\n".join(lines)
@@ -262,23 +393,14 @@ def main() -> None:
                     }
                 )
 
-    node_ids = {n["id"] for n in nodes}
-    seen_pairs: set[tuple[str, str, str]] = set()
-    edges: list[dict[str, Any]] = []
-    for e in raw_edges:
-        if e["source"] not in node_ids or e["target"] not in node_ids:
-            continue
-        # Deduplicate exact or inverse duplicate pairs for cleaner rendering
-        key = (e["source"], e["target"], e["type"])
-        if key in seen_pairs:
-            continue
-        seen_pairs.add(key)
-        edges.append(e)
+    nodes_by_id = {n["id"]: n for n in nodes}
+    edges = consolidate_edges(raw_edges, nodes_by_id)
 
     mindmap_md = build_mindmap_markdown(nodes)
     payload = {
         "generated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
         "themes": THEMES,
+        "edge_categories": EDGE_CATEGORIES,
         "nodes": nodes,
         "edges": edges,
         "mindmap_md": mindmap_md,

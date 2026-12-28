@@ -15,9 +15,14 @@
       --border: #e7e5e4;
       --text: #1c1917;
       --muted: #57534e;
+      --faint: #a8a29e;
       --accent: #2563eb;
       --radius: 10px;
       --shadow: 0 4px 20px rgba(28, 25, 23, 0.08);
+      --e-influences: #475569;
+      --e-explains: #0f766e;
+      --e-challenges: #be123c;
+      --e-complements: #a8a29e;
     }
     * { box-sizing: border-box; }
     html, body {
@@ -29,15 +34,11 @@
       color: var(--text);
       overflow: hidden;
     }
-    .app {
-      display: flex;
-      flex-direction: column;
-      height: 100vh;
-    }
+    .app { display: flex; flex-direction: column; height: 100vh; }
     header {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
-      padding: 12px 20px;
+      padding: 10px 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -45,17 +46,8 @@
       flex-wrap: wrap;
       z-index: 10;
     }
-    .brand h1 {
-      margin: 0;
-      font-size: 16px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-    }
-    .brand p {
-      margin: 2px 0 0;
-      font-size: 12px;
-      color: var(--muted);
-    }
+    .brand h1 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+    .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
     .tabs {
       display: inline-flex;
       background: #f5f5f4;
@@ -74,16 +66,7 @@
       cursor: pointer;
       transition: all 0.15s ease;
     }
-    .tab-btn.active {
-      background: var(--surface);
-      color: var(--text);
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-    }
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .tab-btn.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
     .repo-link {
       font-size: 13px;
       font-weight: 500;
@@ -102,7 +85,7 @@
       padding: 8px 20px;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px 14px;
       flex-wrap: wrap;
       font-size: 13px;
     }
@@ -115,7 +98,7 @@
       background: var(--bg);
       color: var(--text);
     }
-    .toolbar input[type="search"] { width: 220px; }
+    .toolbar input[type="search"] { width: 230px; }
     .toolbar button {
       padding: 6px 10px;
       border: 1px solid var(--border);
@@ -127,45 +110,98 @@
       cursor: pointer;
     }
     .toolbar button:hover { background: #f5f5f4; }
-    .legend {
-      margin-left: auto;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      font-size: 12px;
-      color: var(--muted);
+    #graph-toolbar { flex-direction: column; align-items: stretch; gap: 8px; }
+    .toolbar-row { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; }
+    .group { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .group-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--faint);
+      margin-right: 2px;
     }
-    .legend-item {
+    .sep { width: 1px; align-self: stretch; background: var(--border); }
+    .chip {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 12px;
+      color: var(--muted);
       cursor: pointer;
+      user-select: none;
+      transition: all 0.12s ease;
     }
-    .dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      display: inline-block;
-    }
+    .chip:hover { border-color: #d6d3d1; }
+    .chip.off { opacity: 0.45; text-decoration: line-through; }
+    .chip input { display: none; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; }
+    .line-swatch { width: 22px; height: 0; border-top-width: 2px; display: inline-block; flex: none; }
+    .count { color: var(--faint); font-variant-numeric: tabular-nums; }
 
-    main {
-      flex: 1;
-      position: relative;
-      display: flex;
-      overflow: hidden;
-    }
-    .view-pane {
-      flex: 1;
-      height: 100%;
-      position: relative;
-    }
+    main { flex: 1; position: relative; display: flex; overflow: hidden; min-height: 0; }
+    .view-pane { flex: 1; height: 100%; position: relative; min-width: 0; }
     .hidden { display: none !important; }
     #cy { width: 100%; height: 100%; }
     #mindmap-svg { width: 100%; height: 100%; display: block; }
 
+    .tooltip {
+      position: absolute;
+      pointer-events: none;
+      max-width: 320px;
+      background: rgba(28, 25, 23, 0.94);
+      color: #fafaf9;
+      font-size: 12px;
+      line-height: 1.4;
+      padding: 8px 10px;
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      z-index: 20;
+      width: max-content;
+    }
+    .tooltip .tt-meta { color: #d6d3d1; margin-top: 3px; font-size: 11px; }
+
+    .float-controls {
+      position: absolute;
+      right: 14px;
+      bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 6;
+    }
+    .float-controls button {
+      width: 34px;
+      height: 34px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      color: var(--muted);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+    .float-controls button:hover { background: #f5f5f4; color: var(--text); }
+
+    .empty-state {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 13px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 8px;
+    }
+
     .drawer {
-      width: 380px;
+      width: 400px;
       max-width: 92vw;
       background: var(--surface);
       border-left: 1px solid var(--border);
@@ -176,37 +212,21 @@
       display: flex;
       flex-direction: column;
       gap: 14px;
+      flex: none;
     }
-    .drawer-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-    }
-    .drawer h2 {
-      margin: 0;
-      font-size: 16px;
-      line-height: 1.35;
-    }
+    .drawer-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .drawer h2 { margin: 0; font-size: 16px; line-height: 1.35; }
     .close-btn {
       border: none;
       background: transparent;
-      font-size: 20px;
+      font-size: 22px;
       line-height: 1;
       color: var(--muted);
       cursor: pointer;
       padding: 2px 6px;
     }
-    .meta-row {
-      font-size: 12px;
-      color: var(--muted);
-      line-height: 1.5;
-    }
-    .badges {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
+    .meta-row { font-size: 12px; color: var(--muted); line-height: 1.5; }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; }
     .badge {
       font-size: 11px;
       font-weight: 600;
@@ -224,20 +244,22 @@
       color: var(--muted);
       margin: 0 0 6px;
     }
-    .drawer p, .drawer li {
-      font-size: 13px;
-      line-height: 1.5;
-      margin: 0 0 6px;
+    .drawer p, .drawer li { font-size: 13px; line-height: 1.5; margin: 0 0 6px; }
+    .drawer ul, .drawer ol { margin: 0; padding-left: 18px; }
+    details.collapsible summary {
+      cursor: pointer;
+      list-style: none;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 6px;
     }
-    .drawer ul, .drawer ol {
-      margin: 0;
-      padding-left: 18px;
-    }
-    .concepts {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
+    details.collapsible summary::-webkit-details-marker { display: none; }
+    details.collapsible summary::before { content: "▸ "; }
+    details.collapsible[open] summary::before { content: "▾ "; }
+    .concepts { display: flex; flex-wrap: wrap; gap: 6px; }
     .concept-chip {
       font-size: 11px;
       background: #f5f5f4;
@@ -245,12 +267,10 @@
       padding: 2px 8px;
       border-radius: 6px;
       border: 1px solid var(--border);
+      cursor: pointer;
     }
-    .links-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
+    .concept-chip:hover { background: #e7e5e4; }
+    .links-row { display: flex; flex-wrap: wrap; gap: 8px; }
     .btn-link {
       font-size: 12px;
       font-weight: 600;
@@ -261,17 +281,19 @@
       color: var(--text);
       background: var(--bg);
     }
-    .btn-link.primary {
-      background: var(--accent);
-      color: #ffffff;
-      border-color: var(--accent);
-    }
+    .btn-link.primary { background: var(--accent); color: #ffffff; border-color: var(--accent); }
     .btn-link:hover { opacity: 0.9; }
-    .rel-list {
+    .rel-group { margin-bottom: 10px; }
+    .rel-group-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
       display: flex;
-      flex-direction: column;
+      align-items: center;
       gap: 6px;
     }
+    .rel-list { display: flex; flex-direction: column; gap: 4px; }
     .rel-item {
       font-size: 12px;
       padding: 6px 8px;
@@ -281,15 +303,10 @@
       cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
     }
-    .rel-item:hover { background: #f5f5f4; }
-    .rel-type {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--accent);
-      white-space: nowrap;
-    }
+    .rel-item:hover { background: #f5f5f4; border-color: #d6d3d1; }
+    .rel-item .rel-raw { margin-left: auto; color: var(--faint); font-size: 11px; white-space: nowrap; }
     .hint-pill {
       position: absolute;
       bottom: 14px;
@@ -302,6 +319,20 @@
       color: var(--muted);
       pointer-events: none;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+    kbd {
+      font-family: inherit;
+      font-size: 11px;
+      border: 1px solid var(--border);
+      border-bottom-width: 2px;
+      border-radius: 4px;
+      padding: 0 4px;
+      background: var(--surface);
+    }
+    @media (max-width: 760px) {
+      .drawer { position: absolute; right: 0; top: 0; bottom: 0; }
+      .hint-pill { display: none; }
+      .toolbar input[type="search"] { width: 100%; }
     }
   </style>
 </head>
@@ -317,26 +348,30 @@
         <button class="tab-btn" data-view="mindmap" role="tab">Interactive Mindmap</button>
       </div>
       <div class="header-actions">
-        <a class="repo-link" href="https://github.com/InMatrix/human-factors-ai-formal-methods" target="_blank" rel="noopener">
-          GitHub Repo ↗
-        </a>
+        <a class="repo-link" href="https://github.com/InMatrix/human-factors-ai-formal-methods" target="_blank" rel="noopener">GitHub Repo ↗</a>
       </div>
     </header>
 
     <div class="toolbar" id="graph-toolbar">
-      <input type="search" id="search-input" placeholder="Search title, author, concept…" />
-      <select id="theme-filter">
-        <option value="all">All Subtopics</option>
-      </select>
-      <select id="status-filter">
-        <option value="all">All Statuses</option>
+      <div class="toolbar-row">
+      <input type="search" id="search-input" placeholder="Search title, author, concept…  ( / )" />
+      <select id="status-filter" title="Filter by reading status">
+        <option value="all">All statuses</option>
         <option value="read">Read</option>
         <option value="reading">Reading</option>
-        <option value="to-read">To Read</option>
+        <option value="to-read">To read</option>
       </select>
-      <button id="btn-fit-graph">Fit View</button>
-      <button id="btn-relayout">Re-layout</button>
-      <div class="legend" id="theme-legend"></div>
+      <select id="layout-select" title="Layout">
+        <option value="timeline">Layout: Timeline × Subtopic</option>
+        <option value="network">Layout: Free network</option>
+      </select>
+      <div class="sep"></div>
+      <div class="group" id="edge-chips"><span class="group-label">Links</span></div>
+      <button id="btn-reset" title="Clear search, filters and selection">Reset</button>
+      </div>
+      <div class="toolbar-row">
+        <div class="group" id="theme-chips"><span class="group-label">Subtopics</span></div>
+      </div>
     </div>
 
     <div class="toolbar hidden" id="mindmap-toolbar">
@@ -351,7 +386,14 @@
     <main>
       <div id="graph-pane" class="view-pane">
         <div id="cy"></div>
-        <div class="hint-pill">Click any paper node to inspect its reading guide, talk link &amp; connections</div>
+        <div id="tooltip" class="tooltip hidden"></div>
+        <div id="empty-state" class="empty-state hidden">No papers match the current filters.</div>
+        <div class="float-controls">
+          <button id="btn-zoom-in" title="Zoom in">+</button>
+          <button id="btn-zoom-out" title="Zoom out">−</button>
+          <button id="btn-fit-graph" title="Fit to screen">⤢</button>
+        </div>
+        <div class="hint-pill">Hover to preview · Click a paper to focus its connections · <kbd>Esc</kbd> to clear</div>
       </div>
 
       <div id="mindmap-pane" class="view-pane hidden">
@@ -366,25 +408,25 @@
         <div class="badges" id="d-badges"></div>
         <div class="meta-row" id="d-meta"></div>
         <div class="links-row" id="d-links"></div>
+        <div id="d-rels-wrap">
+          <div class="section-label">Connections</div>
+          <div id="d-rels"></div>
+        </div>
         <div id="d-guide-why-wrap">
           <div class="section-label">Why It's in the Core List</div>
           <p id="d-guide-why"></p>
         </div>
-        <div id="d-guide-qs-wrap">
-          <div class="section-label">Reading Questions</div>
+        <details id="d-guide-qs-wrap" class="collapsible" open>
+          <summary>Reading Questions</summary>
           <ol id="d-guide-qs"></ol>
-        </div>
-        <div id="d-guide-focus-wrap">
-          <div class="section-label">What to Skim vs. Read Closely</div>
+        </details>
+        <details id="d-guide-focus-wrap" class="collapsible">
+          <summary>What to Skim vs. Read Closely</summary>
           <p id="d-guide-focus"></p>
-        </div>
+        </details>
         <div>
-          <div class="section-label">Concepts</div>
+          <div class="section-label">Concepts <span style="text-transform:none;font-weight:400;color:var(--faint)">(click to search)</span></div>
           <div class="concepts" id="d-concepts"></div>
-        </div>
-        <div id="d-rels-wrap">
-          <div class="section-label">Connections</div>
-          <div class="rel-list" id="d-rels"></div>
         </div>
       </aside>
     </main>
@@ -395,248 +437,528 @@
     let cy = null;
     let mm = null;
     let mmRoot = null;
-    let themeMap = {};
-    let nodeMap = {};
+    const themeMap = {};
+    const nodeMap = {};
+    const catMap = {};
+
+    // UI state
+    const state = {
+      search: "",
+      status: "all",
+      themes: new Set(),            // enabled themes (filled on init)
+      categories: new Set(["influences", "explains", "challenges"]),
+      layout: "timeline",
+      selected: null,
+    };
+
+    const EDGE_STYLE = {
+      influences:  { color: "#475569", line: "solid",  arrow: "triangle", width: 1.8 },
+      explains:    { color: "#0f766e", line: "solid",  arrow: "triangle-backcurve", width: 2.2 },
+      challenges:  { color: "#be123c", line: "dashed", arrow: "tee", width: 1.8 },
+      complements: { color: "#a8a29e", line: "dotted", arrow: "none", width: 1.4 },
+    };
+    const CHALLENGE_VERBS = {
+      "stress-tests": "stress-tests", "stress-tested-by": "stress-tests",
+      "nuances": "nuances", "contrasts-with": "contrasts with", "critiques": "critiques",
+    };
+
+    // Timeline geometry
+    const COL_W = 150;
+    const LANE_H = 160;
+    const LABEL_W = 170;
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+    function stripMd(s) {
+      return String(s || "").replace(/\[([^\]]+)\]\([^\)]+\)/g, "$1").replace(/\*\*?([^*]+)\*\*?/g, "$1").replace(/`([^`]+)`/g, "$1");
+    }
+    function splitShort(n) {
+      const parts = (n.short_title || n.title).split(/\s+—\s+/);
+      return parts.length > 1 ? { who: parts[0], what: parts.slice(1).join(" — ") } : { who: `${n.year}`, what: parts[0] };
+    }
+    function edgeVerb(e) {
+      if (e.category === "challenges") return CHALLENGE_VERBS[e.type] || "challenges";
+      return e.category;
+    }
 
     async function init() {
       const res = await fetch("./graph-data.json");
       DATA = await res.json();
-      DATA.themes.forEach(t => { themeMap[t.id] = t; });
+      DATA.themes.forEach(t => { themeMap[t.id] = t; state.themes.add(t.id); });
       DATA.nodes.forEach(n => { nodeMap[n.id] = n; });
+      // Back-compat if graph-data.json predates edge categories.
+      if (!DATA.edge_categories) {
+        DATA.edge_categories = [{ id: "complements", label: "Related", directed: false }];
+        DATA.edges.forEach(e => { e.category = e.category || "complements"; e.relations = e.relations || [e]; });
+        state.categories.add("complements");
+      }
+      DATA.edge_categories.forEach(c => { catMap[c.id] = c; });
 
       const readCount = DATA.nodes.filter(n => n.status === "read").length;
       const readingCount = DATA.nodes.filter(n => n.status === "reading").length;
       document.getElementById("stats-subtitle").textContent =
         `${DATA.nodes.length} core works · ${DATA.themes.length} subtopics · ${DATA.edges.length} connections · ${readCount} read, ${readingCount} in progress`;
 
-      populateThemeControls();
+      buildControls();
       initGraph();
       bindUI();
+      applyView();
+      cy.resize();
+      cy.fit(cy.nodes(".scaffold, .paper"), 30);
+      restoreFromHash();
     }
 
-    function populateThemeControls() {
-      const select = document.getElementById("theme-filter");
-      const legend = document.getElementById("theme-legend");
+    // ---------------------------------------------------------------- controls
+    function buildControls() {
+      const themeWrap = document.getElementById("theme-chips");
       DATA.themes.forEach(t => {
-        const opt = document.createElement("option");
-        opt.value = t.id;
-        opt.textContent = t.label;
-        select.appendChild(opt);
-
-        const item = document.createElement("span");
-        item.className = "legend-item";
-        item.innerHTML = `<span class="dot" style="background:${t.color}"></span>${t.short}`;
-        item.title = `Filter by ${t.label}`;
-        item.addEventListener("click", () => {
-          select.value = select.value === t.id ? "all" : t.id;
-          applyFilters();
+        const count = DATA.nodes.filter(n => n.themes.includes(t.id)).length;
+        const chip = document.createElement("span");
+        chip.className = "chip";
+        chip.dataset.theme = t.id;
+        chip.title = `${t.label}\nClick to toggle · Double-click to show only this subtopic`;
+        chip.innerHTML = `<span class="dot" style="background:${t.color}"></span>${esc(t.short)} <span class="count">${count}</span>`;
+        let clickTimer = null;
+        chip.addEventListener("click", () => {
+          clearTimeout(clickTimer);
+          clickTimer = setTimeout(() => {
+            state.themes.has(t.id) ? state.themes.delete(t.id) : state.themes.add(t.id);
+            if (state.themes.size === 0) DATA.themes.forEach(x => state.themes.add(x.id));
+            syncChips(); applyView();
+          }, 180);
         });
-        legend.appendChild(item);
+        chip.addEventListener("dblclick", () => {
+          clearTimeout(clickTimer);
+          const onlyThis = state.themes.size === 1 && state.themes.has(t.id);
+          state.themes.clear();
+          if (onlyThis) DATA.themes.forEach(x => state.themes.add(x.id)); else state.themes.add(t.id);
+          syncChips(); applyView();
+        });
+        themeWrap.appendChild(chip);
       });
+
+      const edgeWrap = document.getElementById("edge-chips");
+      DATA.edge_categories.forEach(c => {
+        const st = EDGE_STYLE[c.id] || EDGE_STYLE.complements;
+        const count = DATA.edges.filter(e => e.category === c.id).length;
+        const chip = document.createElement("span");
+        chip.className = "chip";
+        chip.dataset.cat = c.id;
+        chip.title = c.description || c.label;
+        chip.innerHTML = `<span class="line-swatch" style="border-top-style:${st.line};border-top-color:${st.color}"></span>${esc(c.label)} <span class="count">${count}</span>`;
+        chip.addEventListener("click", () => {
+          state.categories.has(c.id) ? state.categories.delete(c.id) : state.categories.add(c.id);
+          syncChips(); applyView();
+        });
+        edgeWrap.appendChild(chip);
+      });
+      syncChips();
+    }
+
+    function syncChips() {
+      document.querySelectorAll("#theme-chips .chip").forEach(ch => ch.classList.toggle("off", !state.themes.has(ch.dataset.theme)));
+      document.querySelectorAll("#edge-chips .chip").forEach(ch => ch.classList.toggle("off", !state.categories.has(ch.dataset.cat)));
+    }
+
+    // ---------------------------------------------------------------- graph
+    function timelinePositions() {
+      const years = [...new Set(DATA.nodes.map(n => n.year))].sort((a, b) => a - b);
+      const col = Object.fromEntries(years.map((y, i) => [y, i]));
+      const lane = Object.fromEntries(DATA.themes.map((t, i) => [t.id, i]));
+      const cells = {};
+      DATA.nodes.forEach(n => {
+        const key = `${lane[n.primary_theme] ?? 0}:${col[n.year]}`;
+        (cells[key] = cells[key] || []).push(n);
+      });
+      const pos = {};
+      Object.entries(cells).forEach(([key, list]) => {
+        const [li, ci] = key.split(":").map(Number);
+        list.sort((a, b) => (b.starting_point - a.starting_point) || a.id.localeCompare(b.id));
+        const step = Math.min(74, (LANE_H - 30) / Math.max(1, list.length));
+        list.forEach((n, i) => {
+          pos[n.id] = {
+            x: LABEL_W + ci * COL_W + COL_W / 2,
+            y: li * LANE_H + LANE_H / 2 - 12 + (i - (list.length - 1) / 2) * step,
+          };
+        });
+      });
+      return { pos, years };
     }
 
     function initGraph() {
+      const { pos, years } = timelinePositions();
+      const width = LABEL_W + years.length * COL_W;
       const elements = [];
+
+      // Scaffold: subtopic lanes, lane labels, year headers, gridlines.
+      DATA.themes.forEach((t, i) => {
+        elements.push({
+          group: "nodes", classes: "scaffold lane",
+          data: { id: `lane-${t.id}`, bg: t.bg, w: width, h: LANE_H - 10 },
+          position: { x: width / 2, y: i * LANE_H + LANE_H / 2 },
+          locked: true, grabbable: false, selectable: false,
+        });
+        elements.push({
+          group: "nodes", classes: "scaffold lane-label",
+          data: { id: `lanelabel-${t.id}`, label: t.label.replace(/^\d+\.\s*/, ""), color: t.color },
+          position: { x: 14, y: i * LANE_H + LANE_H / 2 },
+          locked: true, grabbable: false, selectable: false,
+        });
+      });
+      years.forEach((y, ci) => {
+        const x = LABEL_W + ci * COL_W + COL_W / 2;
+        elements.push({
+          group: "nodes", classes: "scaffold year",
+          data: { id: `year-${y}`, label: String(y) },
+          position: { x, y: -18 },
+          locked: true, grabbable: false, selectable: false,
+        });
+        elements.push({
+          group: "nodes", classes: "scaffold grid",
+          data: { id: `grid-${y}`, h: DATA.themes.length * LANE_H },
+          position: { x, y: DATA.themes.length * LANE_H / 2 },
+          locked: true, grabbable: false, selectable: false,
+        });
+      });
+
       DATA.nodes.forEach(n => {
         const t = themeMap[n.primary_theme] || { color: "#475569" };
+        const { who, what } = splitShort(n);
         elements.push({
+          group: "nodes", classes: "paper",
           data: {
             id: n.id,
-            label: (n.starting_point ? "⭐ " : "") + n.short_title,
+            label: `${n.starting_point ? "⭐ " : ""}${what}\n${who}`,
             color: t.color,
             status: n.status,
             starting_point: n.starting_point ? "yes" : "no",
-            primary_theme: n.primary_theme
-          }
+          },
+          position: pos[n.id],
         });
       });
 
       DATA.edges.forEach((e, idx) => {
+        const st = EDGE_STYLE[e.category] || EDGE_STYLE.complements;
+        // Same-lane links that skip over intermediate papers arc above them.
+        const ps = pos[e.source], pt = pos[e.target];
+        const sameRow = Math.abs(ps.y - pt.y) < 1;
+        const span = Math.round(Math.abs(ps.x - pt.x) / COL_W);
+        const bend = sameRow ? (14 + 22 * Math.max(0, span - 1)) * (ps.x < pt.x ? -1 : 1) : 18;
         elements.push({
+          group: "edges",
+          classes: `cat-${e.category}`,
           data: {
-            id: `e${idx}`,
-            source: e.source,
-            target: e.target,
-            label: e.type
-          }
+            id: `e${idx}`, source: e.source, target: e.target,
+            category: e.category, label: edgeVerb(e),
+            color: st.color, line: st.line, width: st.width, bend,
+            // Symmetric relations (e.g. contrasts-with) never get an arrowhead.
+            arrow: e.directed === false ? "none" : st.arrow,
+          },
         });
       });
 
       cy = cytoscape({
         container: document.getElementById("cy"),
         elements,
+        minZoom: 0.25,
+        maxZoom: 2.5,
+        boxSelectionEnabled: false,
+        layout: { name: "preset", fit: false },
         style: [
+          { selector: "node", style: { "z-index-compare": "manual" } },
           {
-            selector: "node",
+            selector: "node.lane",
+            style: {
+              "shape": "round-rectangle", "width": "data(w)", "height": "data(h)",
+              "background-color": "data(bg)", "background-opacity": 0.75,
+              "border-width": 0, "events": "no", "z-index": 0, "label": "",
+            },
+          },
+          {
+            selector: "node.lane-label",
+            style: {
+              "shape": "rectangle", "width": 1, "height": 1, "background-opacity": 0,
+              "label": "data(label)", "color": "data(color)", "font-size": 14, "font-weight": 700,
+              "text-halign": "right", "text-valign": "center", "text-wrap": "wrap",
+              "text-max-width": LABEL_W - 40, "events": "no", "z-index": 1,
+            },
+          },
+          {
+            selector: "node.year",
+            style: {
+              "shape": "rectangle", "width": 1, "height": 1, "background-opacity": 0,
+              "label": "data(label)", "color": "#78716c", "font-size": 14, "font-weight": 700,
+              "text-valign": "center", "text-halign": "center", "events": "no", "z-index": 1,
+            },
+          },
+          {
+            selector: "node.grid",
+            style: {
+              "shape": "rectangle", "width": 1, "height": "data(h)", "background-color": "#d6d3d1",
+              "background-opacity": 0.6, "border-width": 0, "events": "no", "z-index": 1, "label": "",
+            },
+          },
+          {
+            selector: "node.paper",
             style: {
               "label": "data(label)",
               "background-color": "data(color)",
               "color": "#1c1917",
-              "font-size": "11px",
+              "font-size": 12,
               "font-weight": 600,
               "text-wrap": "wrap",
-              "text-max-width": "130px",
+              "text-max-width": COL_W - 16,
               "text-valign": "bottom",
-              "text-margin-y": 6,
-              "width": 26,
-              "height": 26,
+              "text-margin-y": 5,
+              "line-height": 1.25,
+              "width": 22,
+              "height": 22,
               "border-width": 2,
               "border-color": "#ffffff",
-              "text-background-color": "#fafaf9",
-              "text-background-opacity": 0.85,
-              "text-background-padding": "2px"
-            }
+              "text-background-color": "#ffffff",
+              "text-background-opacity": 0.8,
+              "text-background-padding": 2,
+              "text-background-shape": "roundrectangle",
+              "z-index": 10,
+              "transition-property": "opacity",
+              "transition-duration": "150ms",
+            },
           },
-          {
-            selector: 'node[starting_point = "yes"]',
-            style: {
-              "width": 36,
-              "height": 36,
-              "border-width": 3,
-              "border-color": "#f59e0b",
-              "font-weight": 700
-            }
-          },
-          {
-            selector: 'node[status = "to-read"]',
-            style: {
-              "background-opacity": 0.78
-            }
-          },
+          { selector: 'node.paper[starting_point = "yes"]', style: { "width": 32, "height": 32, "border-width": 3, "border-color": "#f59e0b", "font-weight": 700 } },
+          { selector: 'node.paper[status = "to-read"]', style: { "background-opacity": 0.8 } },
           {
             selector: "edge",
             style: {
-              "width": 1.6,
-              "line-color": "#cbd5e1",
-              "target-arrow-color": "#94a3b8",
-              "target-arrow-shape": "triangle",
-              "curve-style": "bezier",
-              "label": "data(label)",
-              "font-size": "9px",
-              "color": "#64748b",
-              "text-rotation": "autorotate",
-              "text-background-color": "#fafaf9",
-              "text-background-opacity": 0.85,
-              "text-background-padding": "2px"
-            }
+              "z-index-compare": "manual", "z-index": 5,
+              "width": "data(width)", "line-color": "data(color)", "line-style": "data(line)",
+              "target-arrow-shape": "data(arrow)", "target-arrow-color": "data(color)",
+              "arrow-scale": 0.9, "curve-style": "unbundled-bezier",
+              "control-point-distances": "data(bend)", "control-point-weights": 0.5,
+              "opacity": 0.55, "label": "",
+              "transition-property": "opacity", "transition-duration": "150ms",
+            },
           },
+          { selector: "edge.cat-hidden", style: { "display": "none" } },
+          { selector: ".faded", style: { "opacity": 0.12 } },
+          { selector: "edge.faded", style: { "opacity": 0.05 } },
+          { selector: "node.filtered-out", style: { "opacity": 0.12, "events": "no" } },
+          { selector: "edge.filtered-out", style: { "display": "none" } },
           {
-            selector: ".dimmed",
-            style: { "opacity": 0.14 }
-          },
-          {
-            selector: ".highlighted",
+            selector: "edge.focus",
             style: {
-              "opacity": 1,
-              "line-color": "#334155",
-              "target-arrow-color": "#334155",
-              "width": 2.4
-            }
+              "display": "element", "opacity": 1, "z-index": 8,
+              "width": "mapData(width, 1, 3, 2.2, 3.4)",
+              "label": "data(label)", "font-size": 10, "font-weight": 600, "color": "data(color)",
+              "text-rotation": "autorotate", "text-background-color": "#ffffff",
+              "text-background-opacity": 0.95, "text-background-padding": 2,
+            },
           },
-          {
-            selector: "node:selected",
-            style: {
-              "border-width": 4,
-              "border-color": "#1c1917"
-            }
-          }
+          { selector: "node.paper.focus", style: { "opacity": 1 } },
+          { selector: "node.paper:selected", style: { "border-width": 4, "border-color": "#1c1917" } },
         ],
-        layout: getLayoutOptions()
       });
 
-      cy.on("tap", "node", evt => {
-        const id = evt.target.id();
-        highlightNeighborhood(evt.target);
-        openDrawer(id);
+      cy.on("mouseover", "node.paper", evt => {
+        document.getElementById("cy").style.cursor = "pointer";
+        showTooltip(evt.target);
+        if (!state.selected) focusOn(evt.target, { hover: true });
       });
+      cy.on("mouseout", "node.paper", () => {
+        document.getElementById("cy").style.cursor = "";
+        hideTooltip();
+        if (!state.selected) clearFocus();
+      });
+      cy.on("tap", "node.paper", evt => selectPaper(evt.target.id(), { pan: false }));
+      cy.on("tap", evt => { if (evt.target === cy) clearSelection(); });
+      cy.on("viewport", hideTooltip);
+      cy.on("tap", "edge", evt => {
+        const e = evt.target;
+        const other = state.selected === e.source().id() ? e.target().id() : e.source().id();
+        selectPaper(other);
+      });
+    }
 
-      cy.on("tap", evt => {
-        if (evt.target === cy) {
-          cy.elements().removeClass("dimmed highlighted");
-          closeDrawer();
+    function showTooltip(node) {
+      const n = nodeMap[node.id()];
+      if (!n) return;
+      const tt = document.getElementById("tooltip");
+      const p = node.renderedPosition();
+      const t = themeMap[n.primary_theme];
+      const deg = DATA.edges.filter(e => e.source === n.id || e.target === n.id).length;
+      tt.innerHTML = `<div><strong>${esc(n.title)}</strong></div>
+        <div class="tt-meta">${esc((n.authors || []).slice(0, 3).join(", "))}${(n.authors || []).length > 3 ? " et al." : ""} · ${esc(n.venue || n.year)}</div>
+        <div class="tt-meta">${esc(t ? t.short : "")} · ${esc(n.status)} · ${deg} connection${deg === 1 ? "" : "s"}</div>`;
+      tt.classList.remove("hidden");
+      // Place above the node (or below if no room), clamped inside the pane.
+      const pane = document.getElementById("graph-pane");
+      const w = tt.offsetWidth, h = tt.offsetHeight, r = node.renderedHeight() / 2;
+      let left = Math.max(8, Math.min(p.x - w / 2, pane.clientWidth - w - 8));
+      let top = p.y - r - h - 12;
+      if (top < 8) top = p.y + r + 40;
+      tt.style.left = `${left}px`;
+      tt.style.top = `${top}px`;
+    }
+    function hideTooltip() { document.getElementById("tooltip").classList.add("hidden"); }
+
+    // Highlight a paper's neighbourhood. When a paper is selected, *all* its
+    // links are revealed (even link types toggled off) so nothing is hidden.
+    function focusOn(node, { hover = false } = {}) {
+      cy.batch(() => {
+        cy.elements().removeClass("focus faded");
+        let edges = node.connectedEdges();
+        edges = edges.filter(e => !e.hasClass("filtered-out") && (!hover || !e.hasClass("cat-hidden")));
+        const hood = edges.connectedNodes().union(node);
+        cy.elements(".paper, edge").not(hood).not(edges).addClass("faded");
+        edges.addClass("focus");
+        hood.addClass("focus");
+      });
+    }
+    function clearFocus() { cy.batch(() => cy.elements().removeClass("focus faded")); }
+
+    function matches(n) {
+      const q = state.search;
+      const themeOk = n.themes.some(t => state.themes.has(t));
+      const statusOk = state.status === "all" || n.status === state.status;
+      if (!themeOk || !statusOk) return false;
+      if (!q) return true;
+      const hay = [n.title, n.short_title, ...(n.authors || []), ...(n.concepts || []), n.venue, n.type, String(n.year)]
+        .join(" ").toLowerCase();
+      return q.split(/\s+/).every(term => hay.includes(term));
+    }
+
+    // Re-apply filters + edge-type toggles + layout.
+    function applyView() {
+      if (!cy) return;
+      const visibleIds = new Set(DATA.nodes.filter(matches).map(n => n.id));
+      cy.batch(() => {
+        cy.nodes(".paper").forEach(el => el.toggleClass("filtered-out", !visibleIds.has(el.id())));
+        cy.edges().forEach(el => {
+          el.toggleClass("cat-hidden", !state.categories.has(el.data("category")));
+          el.toggleClass("filtered-out", !visibleIds.has(el.source().id()) || !visibleIds.has(el.target().id()));
+        });
+      });
+      document.getElementById("empty-state").classList.toggle("hidden", visibleIds.size > 0);
+      if (state.selected) {
+        if (visibleIds.has(state.selected)) focusOn(cy.getElementById(state.selected));
+        else clearSelection();
+      } else {
+        clearFocus();
+      }
+    }
+
+    function runLayout(animate = true) {
+      const scaffold = cy.nodes(".scaffold");
+      if (state.layout === "timeline") {
+        scaffold.style("display", "element");
+        const { pos } = timelinePositions();
+        const layout = cy.nodes(".paper").layout({
+          name: "preset", positions: n => pos[n.id()], animate, animationDuration: 400,
+          fit: false,
+        });
+        layout.one("layoutstop", fitGraph);
+        layout.run();
+      } else {
+        scaffold.style("display", "none");
+        // Use every link (even hidden types) so related papers cluster together.
+        const layout = cy.nodes(".paper").union(cy.edges()).layout({
+          name: "cose", animate: animate ? "end" : false, animationDuration: 500, padding: 50, randomize: true, fit: false,
+          nodeDimensionsIncludeLabels: true,
+          nodeRepulsion: () => 400000, idealEdgeLength: e => (e.data("category") === "complements" ? 160 : 110),
+          edgeElasticity: e => (e.data("category") === "complements" ? 60 : 120),
+          gravity: 0.6, numIter: 3000, nodeOverlap: 60, componentSpacing: 80,
+        });
+        layout.one("layoutstop", fitGraph);
+        layout.run();
+      }
+    }
+
+    function fitGraph() {
+      if (!cy) return;
+      const els = state.layout === "timeline" ? cy.nodes(".scaffold, .paper") : cy.nodes(".paper");
+      cy.animate({ fit: { eles: els, padding: 30 } }, { duration: 250 });
+    }
+
+    function selectPaper(id, { pan = true } = {}) {
+      const el = cy.getElementById(id);
+      if (!el || el.empty()) return;
+      state.selected = id;
+      cy.nodes().unselect();
+      el.select();
+      focusOn(el);
+      openDrawer(id);
+      history.replaceState(null, "", `#${id}`);
+      // Resize after drawer opens so the canvas matches the pane.
+      requestAnimationFrame(() => {
+        cy.resize();
+        if (pan) {
+          const ext = cy.extent();
+          const p = el.position();
+          if (p.x < ext.x1 + 40 || p.x > ext.x2 - 40 || p.y < ext.y1 + 40 || p.y > ext.y2 - 40) {
+            cy.animate({ center: { eles: el } }, { duration: 250 });
+          }
         }
       });
     }
 
-    function getLayoutOptions() {
-      return {
-        name: "cose",
-        animate: true,
-        animationDuration: 450,
-        padding: 40,
-        nodeRepulsion: () => 12000,
-        idealEdgeLength: () => 135,
-        gravity: 0.35
-      };
+    function clearSelection() {
+      state.selected = null;
+      cy.nodes().unselect();
+      clearFocus();
+      closeDrawer();
+      history.replaceState(null, "", location.pathname + location.search);
     }
 
-    function highlightNeighborhood(node) {
-      cy.elements().removeClass("dimmed highlighted");
-      const hood = node.closedNeighborhood();
-      cy.elements().not(hood).addClass("dimmed");
-      hood.addClass("highlighted");
+    function restoreFromHash() {
+      const id = decodeURIComponent(location.hash.slice(1));
+      if (id && nodeMap[id]) selectPaper(id);
     }
 
-    function applyFilters() {
-      const q = document.getElementById("search-input").value.trim().toLowerCase();
-      const theme = document.getElementById("theme-filter").value;
-      const status = document.getElementById("status-filter").value;
-
-      cy.elements().removeClass("dimmed highlighted");
-      const matchingIds = new Set();
-
-      DATA.nodes.forEach(n => {
-        const themeMatch = theme === "all" || n.themes.includes(theme);
-        const statusMatch = status === "all" || n.status === status;
-        const hay = [n.title, n.short_title, ...(n.authors || []), ...(n.concepts || []), n.venue]
-          .join(" ").toLowerCase();
-        const searchMatch = !q || hay.includes(q);
-        if (themeMatch && statusMatch && searchMatch) {
-          matchingIds.add(n.id);
-        }
+    // ---------------------------------------------------------------- drawer
+    function relationGroups(id) {
+      // Phrase each consolidated link from the selected paper's point of view.
+      const order = ["Builds on", "Explained by", "Challenged by", "Challenges", "Explains", "Influenced", "Contrasts with", "Complements"];
+      const groups = {};
+      DATA.edges.forEach(e => {
+        if (e.source !== id && e.target !== id) return;
+        const out = e.source === id;
+        const other = out ? e.target : e.source;
+        let title;
+        if (e.category === "influences") title = out ? "Influenced" : "Builds on";
+        else if (e.category === "explains") title = out ? "Explains" : "Explained by";
+        else if (e.category === "challenges") title = e.directed === false ? "Contrasts with" : (out ? "Challenges" : "Challenged by");
+        else title = "Complements";
+        (groups[title] = groups[title] || { category: e.category, items: [] }).items.push({ other, e });
       });
-
-      cy.nodes().forEach(el => {
-        if (!matchingIds.has(el.id())) el.addClass("dimmed");
-      });
-      cy.edges().forEach(el => {
-        if (!matchingIds.has(el.source().id()) || !matchingIds.has(el.target().id())) {
-          el.addClass("dimmed");
-        }
-      });
+      return order.filter(k => groups[k]).map(k => ({ title: k, ...groups[k] }));
     }
 
     function openDrawer(id) {
       const n = nodeMap[id];
       if (!n) return;
-      const t = themeMap[n.primary_theme] || { label: n.primary_theme, color: "#475569", bg: "#f5f5f4" };
+      const t = themeMap[n.primary_theme] || { label: n.primary_theme, short: n.primary_theme, color: "#475569", bg: "#f5f5f4" };
 
       document.getElementById("d-title").textContent = n.title;
-      const badges = document.getElementById("d-badges");
-      badges.innerHTML = "";
-      if (n.starting_point) {
-        badges.innerHTML += `<span class="badge badge-star">⭐ Starting Point</span>`;
-      }
-      badges.innerHTML += `<span class="badge" style="background:${t.bg};color:${t.color};border-color:${t.color}33">${t.short}</span>`;
-      badges.innerHTML += `<span class="badge badge-status">${n.status}</span>`;
+      let badges = "";
+      if (n.starting_point) badges += `<span class="badge badge-star">⭐ Starting Point</span>`;
+      n.themes.forEach(tid => {
+        const th = themeMap[tid];
+        if (th) badges += `<span class="badge" style="background:${th.bg};color:${th.color};border-color:${th.color}33">${esc(th.short)}</span>`;
+      });
+      badges += `<span class="badge badge-status">${esc(n.status)}</span>`;
+      document.getElementById("d-badges").innerHTML = badges;
 
       document.getElementById("d-meta").textContent =
-        `${(n.authors || []).join(", ")} · ${n.venue || n.year} (${n.type || "Paper"})`;
+        `${(n.authors || []).join(", ")} · ${n.venue || n.year}${n.type ? ` (${n.type})` : ""}`;
 
-      const links = document.getElementById("d-links");
-      links.innerHTML = "";
-      if (n.paper_url) {
-        links.innerHTML += `<a class="btn-link primary" href="${n.paper_url}" target="_blank" rel="noopener">Read Paper ↗</a>`;
-      }
-      if (n.blog_url) {
-        links.innerHTML += `<a class="btn-link" href="${n.blog_url}" target="_blank" rel="noopener">Blog Post ↗</a>`;
-      }
-      if (n.talk_url) {
-        links.innerHTML += `<a class="btn-link" href="${n.talk_url}" target="_blank" rel="noopener">🎥 Talk / Media ↗</a>`;
-      }
-      links.innerHTML += `<a class="btn-link" href="${n.note_github_url}" target="_blank" rel="noopener">Open Note on GitHub ↗</a>`;
+      let links = "";
+      if (n.paper_url) links += `<a class="btn-link primary" href="${esc(n.paper_url)}" target="_blank" rel="noopener">Read Paper ↗</a>`;
+      if (n.blog_url) links += `<a class="btn-link" href="${esc(n.blog_url)}" target="_blank" rel="noopener">Blog Post ↗</a>`;
+      if (n.talk_url) links += `<a class="btn-link" href="${esc(n.talk_url)}" target="_blank" rel="noopener">🎥 Talk / Media ↗</a>`;
+      links += `<a class="btn-link" href="${esc(n.note_github_url)}" target="_blank" rel="noopener">Note on GitHub ↗</a>`;
+      document.getElementById("d-links").innerHTML = links;
 
-      const why = n.reading_guide?.why || "";
+      const why = stripMd(n.reading_guide?.why || "");
       document.getElementById("d-guide-why").textContent = why;
       document.getElementById("d-guide-why-wrap").classList.toggle("hidden", !why);
 
@@ -645,12 +967,12 @@
       qsEl.innerHTML = "";
       qs.forEach(q => {
         const li = document.createElement("li");
-        li.textContent = q.replace(/\[([^\]]+)\]\([^\)]+\)/g, "$1");
+        li.textContent = stripMd(q);
         qsEl.appendChild(li);
       });
       document.getElementById("d-guide-qs-wrap").classList.toggle("hidden", qs.length === 0);
 
-      const focus = n.reading_guide?.focus || "";
+      const focus = stripMd(n.reading_guide?.focus || "");
       document.getElementById("d-guide-focus").textContent = focus;
       document.getElementById("d-guide-focus-wrap").classList.toggle("hidden", !focus);
 
@@ -660,109 +982,137 @@
         const chip = document.createElement("span");
         chip.className = "concept-chip";
         chip.textContent = c;
+        chip.title = `Show papers tagged “${c}”`;
+        chip.addEventListener("click", () => {
+          const input = document.getElementById("search-input");
+          input.value = c;
+          state.search = c.toLowerCase();
+          applyView();
+        });
         conceptsEl.appendChild(chip);
       });
 
       const relsEl = document.getElementById("d-rels");
       relsEl.innerHTML = "";
-      const connected = DATA.edges.filter(e => e.source === id || e.target === id);
-      connected.forEach(e => {
-        const isOut = e.source === id;
-        const otherId = isOut ? e.target : e.source;
-        const other = nodeMap[otherId];
-        if (!other) return;
-        const div = document.createElement("div");
-        div.className = "rel-item";
-        div.innerHTML = `<span class="rel-type">${isOut ? "→ " + e.type : "← " + e.type}</span><span>${other.short_title}</span>`;
-        div.addEventListener("click", () => {
-          const targetNode = cy.getElementById(otherId);
-          cy.nodes().unselect();
-          targetNode.select();
-          highlightNeighborhood(targetNode);
-          openDrawer(otherId);
-        });
-        relsEl.appendChild(div);
+      const groups = relationGroups(id);
+      groups.forEach(g => {
+        const st = EDGE_STYLE[g.category] || EDGE_STYLE.complements;
+        const wrap = document.createElement("div");
+        wrap.className = "rel-group";
+        wrap.innerHTML = `<div class="rel-group-title"><span class="line-swatch" style="border-top-style:${st.line};border-top-color:${st.color}"></span>${esc(g.title)}</div>`;
+        const list = document.createElement("div");
+        list.className = "rel-list";
+        g.items
+          .sort((a, b) => nodeMap[a.other].year - nodeMap[b.other].year)
+          .forEach(({ other, e }) => {
+            const o = nodeMap[other];
+            const ot = themeMap[o.primary_theme] || { color: "#475569" };
+            const raw = [...new Set(e.relations.map(r => r.type))].join(", ");
+            const div = document.createElement("div");
+            div.className = "rel-item";
+            div.title = `Declared in notes as: ${e.relations.map(r => `${r.source} ${r.type} ${r.target}`).join("; ")}`;
+            div.innerHTML = `<span class="dot" style="background:${ot.color}"></span><span>${esc(o.short_title)}</span><span class="rel-raw">${esc(raw)}</span>`;
+            div.addEventListener("click", () => selectPaper(other));
+            list.appendChild(div);
+          });
+        wrap.appendChild(list);
+        relsEl.appendChild(wrap);
       });
-      document.getElementById("d-rels-wrap").classList.toggle("hidden", connected.length === 0);
+      document.getElementById("d-rels-wrap").classList.toggle("hidden", groups.length === 0);
 
-      document.getElementById("detail-drawer").classList.remove("hidden");
+      const drawer = document.getElementById("detail-drawer");
+      drawer.classList.remove("hidden");
+      drawer.scrollTop = 0;
     }
 
     function closeDrawer() {
       document.getElementById("detail-drawer").classList.add("hidden");
+      if (cy) requestAnimationFrame(() => cy.resize());
     }
 
+    // ---------------------------------------------------------------- mindmap
     function initMindmap() {
-      if (mm) {
-        mm.fit();
-        return;
-      }
-      const { Transformer } = window.markmap;
-      const { Markmap } = window.markmap;
+      if (mm) { mm.fit(); return; }
+      const { Transformer, Markmap } = window.markmap;
       const transformer = new Transformer();
       const { root } = transformer.transform(DATA.mindmap_md);
       mmRoot = root;
       const svgEl = document.getElementById("mindmap-svg");
-      mm = Markmap.create(svgEl, {
-        duration: 300,
-        maxWidth: 340,
-        initialExpandLevel: 3,
-        colorFreezeLevel: 2
-      }, root);
+      mm = Markmap.create(svgEl, { duration: 300, maxWidth: 340, initialExpandLevel: 3, colorFreezeLevel: 2 }, root);
       setTimeout(() => mm.fit(), 100);
     }
 
     function setExpandLevel(node, level, current = 0) {
       node.payload = node.payload || {};
       node.payload.fold = current >= level ? 1 : 0;
-      if (node.children) {
-        node.children.forEach(ch => setExpandLevel(ch, level, current + 1));
-      }
+      if (node.children) node.children.forEach(ch => setExpandLevel(ch, level, current + 1));
     }
 
+    // ---------------------------------------------------------------- wiring
     function bindUI() {
       document.querySelectorAll(".tab-btn").forEach(btn => {
         btn.addEventListener("click", () => {
           document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
           btn.classList.add("active");
-          const view = btn.dataset.view;
-          const isGraph = view === "graph";
+          const isGraph = btn.dataset.view === "graph";
           document.getElementById("graph-pane").classList.toggle("hidden", !isGraph);
           document.getElementById("graph-toolbar").classList.toggle("hidden", !isGraph);
           document.getElementById("mindmap-pane").classList.toggle("hidden", isGraph);
           document.getElementById("mindmap-toolbar").classList.toggle("hidden", isGraph);
           if (!isGraph) {
-            closeDrawer();
+            document.getElementById("detail-drawer").classList.add("hidden");
             initMindmap();
           } else if (cy) {
-            cy.resize();
+            if (state.selected) openDrawer(state.selected);
+            requestAnimationFrame(() => cy.resize());
           }
         });
       });
 
-      document.getElementById("search-input").addEventListener("input", applyFilters);
-      document.getElementById("theme-filter").addEventListener("change", applyFilters);
-      document.getElementById("status-filter").addEventListener("change", applyFilters);
-      document.getElementById("btn-fit-graph").addEventListener("click", () => cy && cy.fit(40));
-      document.getElementById("btn-relayout").addEventListener("click", () => cy && cy.layout(getLayoutOptions()).run());
-      document.getElementById("btn-close-drawer").addEventListener("click", () => {
-        closeDrawer();
-        if (cy) cy.elements().removeClass("dimmed highlighted");
+      const search = document.getElementById("search-input");
+      search.addEventListener("input", () => { state.search = search.value.trim().toLowerCase(); applyView(); });
+      search.addEventListener("keydown", ev => {
+        if (ev.key === "Enter") {
+          const hits = DATA.nodes.filter(matches);
+          if (hits.length === 1) selectPaper(hits[0].id);
+        }
       });
+      document.getElementById("status-filter").addEventListener("change", ev => { state.status = ev.target.value; applyView(); });
+      document.getElementById("layout-select").addEventListener("change", ev => { state.layout = ev.target.value; runLayout(); });
+      document.getElementById("btn-reset").addEventListener("click", () => {
+        state.search = ""; search.value = "";
+        state.status = "all"; document.getElementById("status-filter").value = "all";
+        DATA.themes.forEach(t => state.themes.add(t.id));
+        state.categories = new Set(["influences", "explains", "challenges"]);
+        syncChips(); clearSelection(); applyView(); fitGraph();
+      });
+      document.getElementById("btn-fit-graph").addEventListener("click", fitGraph);
+      document.getElementById("btn-zoom-in").addEventListener("click", () => cy.animate({ zoom: { level: cy.zoom() * 1.25, renderedPosition: { x: cy.width() / 2, y: cy.height() / 2 } } }, { duration: 150 }));
+      document.getElementById("btn-zoom-out").addEventListener("click", () => cy.animate({ zoom: { level: cy.zoom() / 1.25, renderedPosition: { x: cy.width() / 2, y: cy.height() / 2 } } }, { duration: 150 }));
+      document.getElementById("btn-close-drawer").addEventListener("click", clearSelection);
+
+      document.addEventListener("keydown", ev => {
+        if (ev.key === "Escape") {
+          if (document.activeElement === search && search.value) { search.value = ""; state.search = ""; applyView(); return; }
+          clearSelection();
+        } else if (ev.key === "/" && document.activeElement !== search) {
+          ev.preventDefault();
+          search.focus();
+        }
+      });
+      window.addEventListener("hashchange", restoreFromHash);
+      window.addEventListener("resize", () => cy && cy.resize());
 
       document.getElementById("btn-mm-fit").addEventListener("click", () => mm && mm.fit());
       document.getElementById("btn-mm-expand").addEventListener("click", () => {
         if (!mm || !mmRoot) return;
-        setExpandLevel(mmRoot, 99);
-        mm.setData(mmRoot);
-        mm.fit();
+        setExpandLevel(mmRoot, 99); mm.setData(mmRoot); mm.fit();
       });
       document.getElementById("btn-mm-collapse").addEventListener("click", () => {
         if (!mm || !mmRoot) return;
-        setExpandLevel(mmRoot, 2);
-        mm.setData(mmRoot);
-        mm.fit();
+        setExpandLevel(mmRoot, 2); mm.setData(mmRoot); mm.fit();
       });
+
     }
 
     init();
