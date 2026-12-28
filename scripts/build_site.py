@@ -253,51 +253,61 @@ EDGE_CATEGORIES = [
 ]
 
 
+def _orient(decl: dict[str, Any], nodes_by_id: dict[str, dict[str, Any]]) -> tuple[str, str, bool]:
+    """Return (source, target, directed) for one declaration in canonical form."""
+    a, b = decl["source"], decl["target"]
+    _, forward = RELATION_CANON.get(decl["type"], ("complements", None))
+    if forward is None:
+        # Undirected: orient older -> newer only for stable rendering order.
+        ya, yb = nodes_by_id[a]["year"], nodes_by_id[b]["year"]
+        src, tgt = (a, b) if (ya, a) <= (yb, b) else (b, a)
+        return src, tgt, False
+    return (a, b, True) if forward else (b, a, True)
+
+
 def consolidate_edges(
     raw_edges: list[dict[str, Any]], nodes_by_id: dict[str, dict[str, Any]]
 ) -> list[dict[str, Any]]:
-    """Merge duplicate / inverse relation declarations into one edge per pair."""
+    """Merge duplicate / inverse relation declarations into one edge per pair.
+
+    Each edge gets a ``directed`` flag. Symmetric relations (e.g.
+    ``contrasts-with``) stay undirected so the site never implies that one
+    paper acts on the other unless a note actually declares a direction.
+    """
     pairs: dict[tuple[str, str], dict[str, Any]] = {}
 
     for e in raw_edges:
         a, b = e["source"], e["target"]
         if a == b or a not in nodes_by_id or b not in nodes_by_id:
             continue
-        category, forward = RELATION_CANON.get(e["type"], ("complements", None))
-        if forward is None:
-            # Undirected: orient older -> newer for stable rendering.
-            ya, yb = nodes_by_id[a]["year"], nodes_by_id[b]["year"]
-            src, tgt = (a, b) if (ya, a) <= (yb, b) else (b, a)
-        elif forward:
-            src, tgt = a, b
-        else:
-            src, tgt = b, a
-
+        category, _ = RELATION_CANON.get(e["type"], ("complements", None))
         key = tuple(sorted((a, b)))
         decl = {"source": a, "target": b, "type": e["type"]}
-        cur = pairs.get(key)
-        if cur is None:
-            pairs[key] = {
-                "source": src,
-                "target": tgt,
-                "category": category,
-                "relations": [decl],
-            }
-            continue
+        cur = pairs.setdefault(key, {"category": category, "relations": []})
         if decl not in cur["relations"]:
             cur["relations"].append(decl)
         if CATEGORY_PRIORITY[category] > CATEGORY_PRIORITY[cur["category"]]:
-            cur.update(source=src, target=tgt, category=category)
+            cur["category"] = category
 
-    edges = sorted(pairs.values(), key=lambda x: (x["source"], x["target"]))
-    for e in edges:
-        # Keep the legacy "type" field: the most specific original verb.
-        best = next(
-            (r for r in e["relations"] if RELATION_CANON.get(r["type"], ("complements",))[0] == e["category"]),
-            e["relations"][0],
+    edges: list[dict[str, Any]] = []
+    for e in pairs.values():
+        same_cat = [
+            r for r in e["relations"]
+            if RELATION_CANON.get(r["type"], ("complements",))[0] == e["category"]
+        ]
+        # Prefer a directed declaration in the winning category, if any.
+        oriented = [(r, *_orient(r, nodes_by_id)) for r in same_cat]
+        best, src, tgt, directed = next(
+            (o for o in oriented if o[3]), oriented[0]
         )
-        e["type"] = best["type"]
-    return edges
+        e.update(source=src, target=tgt, directed=directed, type=best["type"])
+        edges.append(e)
+
+    edges.sort(key=lambda x: (x["source"], x["target"]))
+    return [
+        {k: e[k] for k in ("source", "target", "category", "type", "directed", "relations")}
+        for e in edges
+    ]
 
 
 def build_mermaid_fallback(nodes: list[dict[str, Any]], edges: list[dict[str, Any]]) -> str:
@@ -319,12 +329,17 @@ def build_mermaid_fallback(nodes: list[dict[str, Any]], edges: list[dict[str, An
         lines.append("  end")
 
     arrows = {"influences": "-->", "explains": "==>", "challenges": "-.->"}
+    undirected = {"influences": "---", "explains": "===", "challenges": "-.-"}
     for e in edges:
         if e["category"] not in arrows:
             continue
         src = e["source"].replace("-", "_")
         tgt = e["target"].replace("-", "_")
-        lines.append(f'  {src} {arrows[e["category"]]}|"{e["category"]}"| {tgt}')
+        if e.get("directed", True):
+            lines.append(f'  {src} {arrows[e["category"]]}|"{e["category"]}"| {tgt}')
+        else:
+            label = e["type"].replace("-", " ")
+            lines.append(f'  {src} {undirected[e["category"]]}|"{label}"| {tgt}')
 
     lines.append("```")
     return "\n".join(lines)

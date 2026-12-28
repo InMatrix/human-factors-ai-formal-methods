@@ -59,7 +59,7 @@ flowchart LR
   kaufman_2026 -.->|"challenges"| kleppmann_2025
   kaufman_2026 -->|"influences"| lahiri_2026
   kaufman_2026 -->|"influences"| prasad_2026
-  kleppmann_2025 -.->|"challenges"| prasad_2026
+  kleppmann_2025 -.-|"contrasts with"| prasad_2026
   krishnamurthi_2019 -->|"influences"| dyer_2022
   krishnamurthi_2019 -->|"influences"| greenman_2023
   krishnamurthi_2019 -->|"influences"| prasad_2026

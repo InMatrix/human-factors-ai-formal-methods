@@ -651,7 +651,9 @@
           data: {
             id: `e${idx}`, source: e.source, target: e.target,
             category: e.category, label: edgeVerb(e),
-            color: st.color, line: st.line, arrow: st.arrow, width: st.width, bend,
+            color: st.color, line: st.line, width: st.width, bend,
+            // Symmetric relations (e.g. contrasts-with) never get an arrowhead.
+            arrow: e.directed === false ? "none" : st.arrow,
           },
         });
       });
@@ -924,7 +926,7 @@
         let title;
         if (e.category === "influences") title = out ? "Influenced" : "Builds on";
         else if (e.category === "explains") title = out ? "Explains" : "Explained by";
-        else if (e.category === "challenges") title = e.type === "contrasts-with" ? "Contrasts with" : (out ? "Challenges" : "Challenged by");
+        else if (e.category === "challenges") title = e.directed === false ? "Contrasts with" : (out ? "Challenges" : "Challenged by");
         else title = "Complements";
         (groups[title] = groups[title] || { category: e.category, items: [] }).items.push({ other, e });
       });
