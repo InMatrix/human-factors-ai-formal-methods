@@ -16,7 +16,9 @@ paper_url: "https://..."
 talk_url: ""
 relations:
   - target: kaufman-2026
-    type: relates-to       # motivates | stress-tests | explained-by | builds-on | contrasts-with | complements
+    type: relates-to       # motivates | builds-on | motivated-by | explains | explained-by | stress-tests | stress-tested-by | nuances | contrasts-with | complements
+    # Declaring a link from only one side is enough: the site merges inverse pairs
+    # (e.g. A builds-on B + B motivates A) into a single edge automatically.
 ---
 
 # Full Paper or Article Title

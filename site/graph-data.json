@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-28T23:11:29+00:00",
+  "generated_at": "2026-12-28T23:24:40+00:00",
   "themes": [
     {
       "id": "specification-bottleneck",
@@ -40,6 +40,32 @@
       "color": "#d97706",
       "bg": "#fffbeb",
       "file": "themes/05-workflows-and-adoption.md"
+    }
+  ],
+  "edge_categories": [
+    {
+      "id": "influences",
+      "label": "Influences",
+      "description": "Earlier work motivates / is built on by later work (builds-on, motivates)",
+      "directed": true
+    },
+    {
+      "id": "explains",
+      "label": "Explains",
+      "description": "Theory that explains another paper's findings",
+      "directed": true
+    },
+    {
+      "id": "challenges",
+      "label": "Challenges",
+      "description": "Stress-tests, nuances, or contrasts with another paper's claims",
+      "directed": true
+    },
+    {
+      "id": "complements",
+      "label": "Complements",
+      "description": "Related work on a similar question (undirected)",
+      "directed": false
     }
   ],
   "nodes": [
@@ -635,237 +661,469 @@
     {
       "source": "bucinca-2021",
       "target": "kaufman-2026",
+      "category": "explains",
+      "relations": [
+        {
+          "source": "bucinca-2021",
+          "target": "kaufman-2026",
+          "type": "explains"
+        },
+        {
+          "source": "kaufman-2026",
+          "target": "bucinca-2021",
+          "type": "explained-by"
+        }
+      ],
       "type": "explains"
     },
     {
       "source": "bucinca-2021",
       "target": "prasad-2026",
+      "category": "complements",
+      "relations": [
+        {
+          "source": "bucinca-2021",
+          "target": "prasad-2026",
+          "type": "complements"
+        }
+      ],
       "type": "complements"
-    },
-    {
-      "source": "dyer-2022",
-      "target": "krishnamurthi-2019",
-      "type": "builds-on"
-    },
-    {
-      "source": "dyer-2022",
-      "target": "prasad-2026",
-      "type": "motivates"
     },
     {
       "source": "dyer-2022",
       "target": "kaufman-2026",
+      "category": "complements",
+      "relations": [
+        {
+          "source": "dyer-2022",
+          "target": "kaufman-2026",
+          "type": "complements"
+        }
+      ],
       "type": "complements"
     },
     {
-      "source": "endres-2024",
-      "target": "kaufman-2026",
-      "type": "stress-tested-by"
-    },
-    {
-      "source": "endres-2024",
-      "target": "lahiri-2026",
+      "source": "dyer-2022",
+      "target": "prasad-2026",
+      "category": "influences",
+      "relations": [
+        {
+          "source": "dyer-2022",
+          "target": "prasad-2026",
+          "type": "motivates"
+        },
+        {
+          "source": "prasad-2026",
+          "target": "dyer-2022",
+          "type": "builds-on"
+        }
+      ],
       "type": "motivates"
     },
     {
-      "source": "fakhoury-2024",
-      "target": "prasad-2026",
-      "type": "complements"
-    },
-    {
-      "source": "fakhoury-2024",
+      "source": "endres-2024",
       "target": "lahiri-2026",
+      "category": "influences",
+      "relations": [
+        {
+          "source": "endres-2024",
+          "target": "lahiri-2026",
+          "type": "motivates"
+        },
+        {
+          "source": "lahiri-2026",
+          "target": "endres-2024",
+          "type": "builds-on"
+        }
+      ],
       "type": "motivates"
     },
     {
       "source": "fakhoury-2024",
       "target": "kasibatla-2026",
+      "category": "complements",
+      "relations": [
+        {
+          "source": "fakhoury-2024",
+          "target": "kasibatla-2026",
+          "type": "complements"
+        },
+        {
+          "source": "kasibatla-2026",
+          "target": "fakhoury-2024",
+          "type": "complements"
+        }
+      ],
       "type": "complements"
     },
     {
-      "source": "garavel-2020",
-      "target": "krishnamurthi-2019",
-      "type": "complements"
+      "source": "fakhoury-2024",
+      "target": "lahiri-2026",
+      "category": "influences",
+      "relations": [
+        {
+          "source": "fakhoury-2024",
+          "target": "lahiri-2026",
+          "type": "motivates"
+        },
+        {
+          "source": "lahiri-2026",
+          "target": "fakhoury-2024",
+          "type": "builds-on"
+        }
+      ],
+      "type": "motivates"
     },
     {
-      "source": "garavel-2020",
-      "target": "newcombe-2015",
-      "type": "complements"
-    },
-    {
-      "source": "garavel-2020",
-      "target": "sadowski-2018",
+      "source": "fakhoury-2024",
+      "target": "prasad-2026",
+      "category": "complements",
+      "relations": [
+        {
+          "source": "fakhoury-2024",
+          "target": "prasad-2026",
+          "type": "complements"
+        },
+        {
+          "source": "prasad-2026",
+          "target": "fakhoury-2024",
+          "type": "complements"
+        }
+      ],
       "type": "complements"
     },
     {
       "source": "garavel-2020",
       "target": "shi-2025",
-      "type": "motivates"
-    },
-    {
-      "source": "greenman-2023",
-      "target": "krishnamurthi-2019",
-      "type": "builds-on"
-    },
-    {
-      "source": "greenman-2023",
-      "target": "prasad-2026",
+      "category": "influences",
+      "relations": [
+        {
+          "source": "garavel-2020",
+          "target": "shi-2025",
+          "type": "motivates"
+        },
+        {
+          "source": "shi-2025",
+          "target": "garavel-2020",
+          "type": "builds-on"
+        }
+      ],
       "type": "motivates"
     },
     {
       "source": "greenman-2023",
       "target": "kaufman-2026",
+      "category": "complements",
+      "relations": [
+        {
+          "source": "greenman-2023",
+          "target": "kaufman-2026",
+          "type": "complements"
+        }
+      ],
       "type": "complements"
+    },
+    {
+      "source": "greenman-2023",
+      "target": "prasad-2026",
+      "category": "influences",
+      "relations": [
+        {
+          "source": "greenman-2023",
+          "target": "prasad-2026",
+          "type": "motivates"
+        },
+        {
+          "source": "prasad-2026",
+          "target": "greenman-2023",
+          "type": "builds-on"
+        }
+      ],
+      "type": "motivates"
     },
     {
       "source": "kasibatla-2026",
       "target": "prasad-2026",
-      "type": "complements"
-    },
-    {
-      "source": "kasibatla-2026",
-      "target": "fakhoury-2024",
-      "type": "complements"
-    },
-    {
-      "source": "kasibatla-2026",
-      "target": "shi-2025",
+      "category": "complements",
+      "relations": [
+        {
+          "source": "kasibatla-2026",
+          "target": "prasad-2026",
+          "type": "complements"
+        },
+        {
+          "source": "prasad-2026",
+          "target": "kasibatla-2026",
+          "type": "complements"
+        }
+      ],
       "type": "complements"
     },
     {
       "source": "kaufman-2026",
       "target": "endres-2024",
-      "type": "stress-tests"
-    },
-    {
-      "source": "kaufman-2026",
-      "target": "bucinca-2021",
-      "type": "explained-by"
-    },
-    {
-      "source": "kaufman-2026",
-      "target": "prasad-2026",
-      "type": "motivates"
-    },
-    {
-      "source": "kleppmann-2025",
-      "target": "prasad-2026",
-      "type": "contrasts-with"
-    },
-    {
-      "source": "kleppmann-2025",
-      "target": "kaufman-2026",
+      "category": "challenges",
+      "relations": [
+        {
+          "source": "endres-2024",
+          "target": "kaufman-2026",
+          "type": "stress-tested-by"
+        },
+        {
+          "source": "kaufman-2026",
+          "target": "endres-2024",
+          "type": "stress-tests"
+        }
+      ],
       "type": "stress-tested-by"
     },
     {
-      "source": "kleppmann-2025",
-      "target": "shi-2025",
-      "type": "complements"
+      "source": "kaufman-2026",
+      "target": "kleppmann-2025",
+      "category": "challenges",
+      "relations": [
+        {
+          "source": "kleppmann-2025",
+          "target": "kaufman-2026",
+          "type": "stress-tested-by"
+        }
+      ],
+      "type": "stress-tested-by"
     },
     {
-      "source": "krishnamurthi-2019",
-      "target": "greenman-2023",
-      "type": "motivates"
-    },
-    {
-      "source": "krishnamurthi-2019",
-      "target": "dyer-2022",
-      "type": "motivates"
-    },
-    {
-      "source": "krishnamurthi-2019",
-      "target": "prasad-2026",
-      "type": "motivates"
-    },
-    {
-      "source": "krishnamurthi-2019",
-      "target": "garavel-2020",
-      "type": "complements"
-    },
-    {
-      "source": "lahiri-2026",
-      "target": "endres-2024",
-      "type": "builds-on"
-    },
-    {
-      "source": "lahiri-2026",
-      "target": "fakhoury-2024",
-      "type": "builds-on"
-    },
-    {
-      "source": "lahiri-2026",
-      "target": "kaufman-2026",
+      "source": "kaufman-2026",
+      "target": "lahiri-2026",
+      "category": "influences",
+      "relations": [
+        {
+          "source": "lahiri-2026",
+          "target": "kaufman-2026",
+          "type": "motivated-by"
+        }
+      ],
       "type": "motivated-by"
     },
     {
-      "source": "lahiri-2026",
+      "source": "kaufman-2026",
+      "target": "prasad-2026",
+      "category": "influences",
+      "relations": [
+        {
+          "source": "kaufman-2026",
+          "target": "prasad-2026",
+          "type": "motivates"
+        }
+      ],
+      "type": "motivates"
+    },
+    {
+      "source": "kleppmann-2025",
+      "target": "lahiri-2026",
+      "category": "complements",
+      "relations": [
+        {
+          "source": "lahiri-2026",
+          "target": "kleppmann-2025",
+          "type": "complements"
+        }
+      ],
+      "type": "complements"
+    },
+    {
+      "source": "kleppmann-2025",
+      "target": "prasad-2026",
+      "category": "challenges",
+      "relations": [
+        {
+          "source": "kleppmann-2025",
+          "target": "prasad-2026",
+          "type": "contrasts-with"
+        }
+      ],
+      "type": "contrasts-with"
+    },
+    {
+      "source": "krishnamurthi-2019",
+      "target": "dyer-2022",
+      "category": "influences",
+      "relations": [
+        {
+          "source": "dyer-2022",
+          "target": "krishnamurthi-2019",
+          "type": "builds-on"
+        },
+        {
+          "source": "krishnamurthi-2019",
+          "target": "dyer-2022",
+          "type": "motivates"
+        }
+      ],
+      "type": "builds-on"
+    },
+    {
+      "source": "krishnamurthi-2019",
+      "target": "garavel-2020",
+      "category": "complements",
+      "relations": [
+        {
+          "source": "garavel-2020",
+          "target": "krishnamurthi-2019",
+          "type": "complements"
+        },
+        {
+          "source": "krishnamurthi-2019",
+          "target": "garavel-2020",
+          "type": "complements"
+        }
+      ],
+      "type": "complements"
+    },
+    {
+      "source": "krishnamurthi-2019",
+      "target": "greenman-2023",
+      "category": "influences",
+      "relations": [
+        {
+          "source": "greenman-2023",
+          "target": "krishnamurthi-2019",
+          "type": "builds-on"
+        },
+        {
+          "source": "krishnamurthi-2019",
+          "target": "greenman-2023",
+          "type": "motivates"
+        }
+      ],
+      "type": "builds-on"
+    },
+    {
+      "source": "krishnamurthi-2019",
+      "target": "prasad-2026",
+      "category": "influences",
+      "relations": [
+        {
+          "source": "krishnamurthi-2019",
+          "target": "prasad-2026",
+          "type": "motivates"
+        }
+      ],
+      "type": "motivates"
+    },
+    {
+      "source": "newcombe-2015",
+      "target": "garavel-2020",
+      "category": "complements",
+      "relations": [
+        {
+          "source": "garavel-2020",
+          "target": "newcombe-2015",
+          "type": "complements"
+        },
+        {
+          "source": "newcombe-2015",
+          "target": "garavel-2020",
+          "type": "complements"
+        }
+      ],
+      "type": "complements"
+    },
+    {
+      "source": "newcombe-2015",
       "target": "kleppmann-2025",
+      "category": "complements",
+      "relations": [
+        {
+          "source": "newcombe-2015",
+          "target": "kleppmann-2025",
+          "type": "complements"
+        }
+      ],
       "type": "complements"
     },
     {
       "source": "newcombe-2015",
       "target": "sadowski-2018",
-      "type": "complements"
-    },
-    {
-      "source": "newcombe-2015",
-      "target": "garavel-2020",
-      "type": "complements"
-    },
-    {
-      "source": "newcombe-2015",
-      "target": "kleppmann-2025",
-      "type": "complements"
-    },
-    {
-      "source": "prasad-2026",
-      "target": "dyer-2022",
-      "type": "builds-on"
-    },
-    {
-      "source": "prasad-2026",
-      "target": "greenman-2023",
-      "type": "builds-on"
-    },
-    {
-      "source": "prasad-2026",
-      "target": "fakhoury-2024",
-      "type": "complements"
-    },
-    {
-      "source": "prasad-2026",
-      "target": "kasibatla-2026",
-      "type": "complements"
-    },
-    {
-      "source": "sadowski-2018",
-      "target": "newcombe-2015",
+      "category": "complements",
+      "relations": [
+        {
+          "source": "newcombe-2015",
+          "target": "sadowski-2018",
+          "type": "complements"
+        },
+        {
+          "source": "sadowski-2018",
+          "target": "newcombe-2015",
+          "type": "complements"
+        }
+      ],
       "type": "complements"
     },
     {
       "source": "sadowski-2018",
       "target": "garavel-2020",
+      "category": "complements",
+      "relations": [
+        {
+          "source": "garavel-2020",
+          "target": "sadowski-2018",
+          "type": "complements"
+        },
+        {
+          "source": "sadowski-2018",
+          "target": "garavel-2020",
+          "type": "complements"
+        }
+      ],
       "type": "complements"
     },
     {
       "source": "sadowski-2018",
       "target": "kaufman-2026",
+      "category": "complements",
+      "relations": [
+        {
+          "source": "sadowski-2018",
+          "target": "kaufman-2026",
+          "type": "complements"
+        }
+      ],
+      "type": "complements"
+    },
+    {
+      "source": "shi-2025",
+      "target": "kasibatla-2026",
+      "category": "complements",
+      "relations": [
+        {
+          "source": "kasibatla-2026",
+          "target": "shi-2025",
+          "type": "complements"
+        },
+        {
+          "source": "shi-2025",
+          "target": "kasibatla-2026",
+          "type": "complements"
+        }
+      ],
       "type": "complements"
     },
     {
       "source": "shi-2025",
       "target": "kleppmann-2025",
+      "category": "challenges",
+      "relations": [
+        {
+          "source": "kleppmann-2025",
+          "target": "shi-2025",
+          "type": "complements"
+        },
+        {
+          "source": "shi-2025",
+          "target": "kleppmann-2025",
+          "type": "nuances"
+        }
+      ],
       "type": "nuances"
-    },
-    {
-      "source": "shi-2025",
-      "target": "kasibatla-2026",
-      "type": "complements"
-    },
-    {
-      "source": "shi-2025",
-      "target": "garavel-2020",
-      "type": "builds-on"
     }
   ],
   "mindmap_md": "# Human Factors in AI-Assisted Formal Methods\n\n## 1. Specification Bottleneck & Redundancy\n### 🔖 [Lahiri (2026) — Intent Formalization](https://arxiv.org/abs/2603.17150)\n- Frames *intent formalization*—translating informal human intent into validated formal artifacts—as the central bottleneck for AI coding agents.\n- Concepts: `intent-formalization` · `spec-validation` · `ai-agents` · `vacuous-specs`\n- [🎥 Recorded Talk / Media](https://conf.researchr.org/home/splash-issta-2026/specops-2026)\n### 🔖 [Kleppmann (2025) — AI & Mainstream FV](https://martin.kleppmann.com/2025/12/08/ai-formal-verification.html)\n- Captures the optimistic thesis many verification experts at your summit will already hold: AI makes proof search cheap while proof checkers stay small and trusted, freeing humans to focus on *what* the system should do.\n- Concepts: `proof-automation` · `trusted-kernel` · `spec-bottleneck` · `mainstream-adoption`\n- [🎥 Recorded Talk / Media](https://www.youtube.com/watch?v=SVOrURyOu_U)\n### 🔖 [Endres et al. (2024) — nl2postcond](https://arxiv.org/abs/2310.01831)\n- Establishes the `nl2postcond` paradigm—generating executable postconditions from natural language docstrings—which directly supplies both the motivation and the stimuli for Kaufman et al. (2026).\n- Concepts: `postconditions` · `nl-to-formal` · `discriminative-power` · `mutation-testing`\n- [🎥 Recorded Talk / Media](https://www.microsoft.com/en-us/research/wp-content/uploads/2023/10/FSE-24-nl2postcond-final-slides.pdf)\n\n## 2. Human Judgment, Bias & Overconfidence\n### 📖 ⭐ [Kaufman et al. (2026) — Overconfident Judges](https://arxiv.org/abs/2607.08885v1)\n- **Starting Point 1.** Provides the sharpest empirical challenge to the assumption that shifting developer review from code to LLM-generated specifications solves reliability.\n- Concepts: `overconfidence` · `automation-bias` · `nl-explanations` · `postconditions`\n### 🔖 [Buçinca et al. (2021) — Cognitive Forcing](https://arxiv.org/abs/2102.09692)\n- Foundational HCI theory explaining *why* passive AI explanations fail to prevent overreliance—and showing the design trade-off between analytical engagement and user satisfaction.\n- Concepts: `cognitive-forcing` · `automation-bias` · `nl-explanations` · `appropriate-reliance`\n- [🎥 Recorded Talk / Media](https://www.youtube.com/watch?v=pS04c9VgTXw)\n\n## 3. HITL Spec Elucidation & Interaction\n### 📖 ⭐ [Prasad et al. (2026) — PICK](https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ECOOP.2026.22)\n- **Starting Point 2.** Demonstrates how classical formal-language properties (closure under negation/intersection + witness sampling) can power a *meaningful and moderate* human-in-the-loop spec elucidation workflow across regexes, LTL, and ABAC.\n- Concepts: `spec-elucidation` · `independent-redundancy` · `witness-sampling` · `meaningful-and-moderate`\n### 🔖 [Kasibatla et al. (2026) — Aporia](https://arxiv.org/abs/2604.05203)\n- Highlights a critical human-factors risk of coding agents—*silently ceding design authority*—and tests a structured, editable *Decision Bank* compiled into executable validation suites ($N=14$ study).\n- Concepts: `decision-elicitation` · `recognition-over-recall` · `mental-models` · `traceability`\n- [🎥 Recorded Talk / Media](https://www.youtube.com/watch?v=4E0a-bZyIpM)\n### 🔖 [Fakhoury et al. (2024) — TiCoder](https://arxiv.org/abs/2404.10100)\n- The closest general-purpose programming cousin to `PICK`—using discriminative unit tests to partially formalize user intent and prune candidate LLM programs, evaluated in a mixed-methods user study ($N=15$).\n- Concepts: `intent-formalization` · `discriminative-tests` · `noisy-human-feedback` · `cognitive-load`\n- [🎥 Recorded Talk / Media](https://pnwplse.org/pnwplse-2023.html)\n\n## 4. Cognitive Foundations & Misconceptions\n### 🔖 [Greenman et al. (2023) — Little Tricky Logic](https://arxiv.org/abs/2211.01677)\n- Proves empirically that even a tiny, standard logic (LTL)—and even among trained formal-methods researchers—harbors deep, systematic semantic misconceptions, especially in the critical **English → LTL** authoring direction.\n- Concepts: `ltl-misconceptions` · `notation-semantics` · `nl-to-formal` · `expert-errors`\n- [🎥 Recorded Talk / Media](https://www.youtube.com/watch?v=AXemoZfS4IU)\n### 🔖 [Dyer et al. (2022) — Model-Finding Output](https://cs.brown.edu/people/sk/Publications/Papers/Published/dnfk-cog-prin-mod-find-pos-neg/)\n- Bridges cognitive science (contrasting cases, variation theory) and formal tool output (Alloy/SAT/SMT model finders), showing why *negative* (constraint-violating) instances help users understand specifications.\n- Concepts: `contrasting-cases` · `negative-examples` · `model-finding` · `variation-theory`\n- [🎥 Recorded Talk / Media](https://www.youtube.com/watch?v=wBRtEQ02-HI)\n### 🔖 [Krishnamurthi & Nelson (2019) — Human in FM](https://cs.brown.edu/people/sk/Publications/Papers/Published/kn-human-formal-methods/)\n- The foundational manifesto for human factors in formal methods—written specifically to persuade a formal-methods audience (FM symposium) that technical power alone won't yield adoption without cognitive science and HCI.\n- Concepts: `human-factors-agenda` · `expert-blind-spots` · `usability` · `democratization`\n- [🎥 Recorded Talk / Media](https://www.youtube.com/watch?v=wBRtEQ02-HI)\n\n## 5. Verification Workflows & Adoption\n### 🔖 [Shi et al. (2025) — QED in Context](https://andrewhead.info/assets/pdf/qed-in-context.pdf)\n- Ground-truth contextual inquiry of 30 real Rocq and Lean users that shatters the myth of linear \"write spec → push button to prove\" verification.\n- Concepts: `proof-assistants` · `mid-proof-spec-revision` · `usability` · `beyond-qed`\n- [🎥 Recorded Talk / Media](https://www.youtube.com/watch?v=nlbho5X9uNE)\n### 🔖 [Garavel et al. (2020) — FM Expert Survey](https://www.fmeurope.org/documents/Garavel-terBeek-vandePol-20.pdf)\n- A pre-LLM baseline of what 130 leading formal-methods experts (including three Turing Award winners) believed were the biggest barriers to adoption, usability, and education—ideal for holding up a mirror to your summit audience.\n- Concepts: `industrial-adoption` · `education-barriers` · `usability` · `community-perspectives`\n### 🔖 [Sadowski et al. (2018) — Google Static Analysis](https://storage.googleapis.com/gweb-research2023-media/pubtools/4365.pdf)\n- Distills hard-won human-factors rules for deploying automated analysis at massive scale—rules that apply directly to AI-assisted verification tools competing for developer attention and trust.\n- Concepts: `workflow-integration` · `false-positive-budget` · `developer-trust` · `actionable-feedback`\n### 🔖 [Newcombe et al. (2015) — AWS TLA+](https://www.amazon.science/publications/how-amazon-web-services-uses-formal-methods)\n- The canonical industrial adoption story for formal methods—essential for grounding your talk in *why* real software engineers voluntarily adopt formal tools.\n- Concepts: `industrial-adoption` · `model-checking` · `abstraction-boundaries` · `engineering-roi`\n- [🎥 Recorded Talk / Media](https://lamport.azurewebsites.net/video/intro.html)\n"
